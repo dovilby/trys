@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="lt" data-grade="3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b2a86">
+<meta name="robots" content="noindex">
+<title>Tėvams – 3 klasė</title>
+<link rel="stylesheet" href="assets/engine.css?v=5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/favicon-32.png">
+<style>
+main{max-width:920px;margin:0 auto;padding:12px max(5vw,16px) 40px}
+.pin{max-width:460px;margin:16px auto;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px}
+.fld{width:100%;min-height:48px;border:2px solid var(--line);border-radius:10px;padding:6px 12px;font:700 18px Nunito,system-ui,sans-serif;background:var(--card);color:var(--ink);margin:6px 0}
+.vin{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:4px 10px;font:800 17px Nunito,system-ui,sans-serif;width:96px;background:var(--card);color:var(--ink)}
+.sec{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0}
+.sec h2{margin-top:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.tabs button{min-height:42px;border:2px solid var(--line);border-radius:99px;background:var(--card);font:800 15px Nunito,system-ui,sans-serif;padding:4px 14px;color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--hd);color:#fff;border-color:var(--hd)}
+.prt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.prt>b{flex:1 1 100%}
+.ansd{border-top:1px solid var(--line);padding:6px 0}
+.ansd summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.ansd h4{margin:10px 0 2px}
+.code{font:900 26px ui-monospace,Menlo,monospace;letter-spacing:3px;background:#fff8e0;border:2px dashed #e0a400;border-radius:12px;padding:10px;text-align:center;color:#3b2a00}
+.warn{background:#fff1c2;border:2px solid #e0a400;border-radius:12px;padding:10px 14px;color:#3b2a00}
+.msg{white-space:pre-wrap;background:var(--hdl);border-radius:12px;padding:10px 14px}
+.rcv{border-top:1px solid var(--line);padding:8px 0}
+.rl{display:grid;gap:8px;margin:6px 0}.ri{border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:grid;gap:2px}.ri small{color:var(--mute)}.ri a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div id="inapp"></div>
+<header class="top"><a href="./">← Visi dalykai</a><h1>Tėvams</h1><p>Ataskaitos, spausdinimas ir atsakymai. Vaikams šios dalies nereikia.</p></header>
+<main id="app"></main>
+<script src="assets/site.js?v=5"></script>
+<script src="assets/qrcode.js"></script>
+<script src="assets/core.js?v=5"></script>
+<script src="3-klase/data/matematika.js"></script>
+<script src="3-klase/data/matematika-ats.js"></script>
+<script>
+{
+const U=UZD,{ls,esc,fmt,NS}=U,app=document.getElementById("app");
+document.getElementById("inapp").innerHTML=U.inappBanner();
+const K=s=>NS+"-"+s;
+let open=false;try{open=sessionStorage.getItem(K("tev"))==="1"}catch(e){}
+let who=U.prof();
+async function sha(t){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(NS+"|"+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=5381;for(const c of NS+"|"+t)h=(h*33+c.charCodeAt(0))>>>0;return"w"+h}}
+const legacy=s=>{let h=5381;for(const c of "uzd"+s)h=(h*33+c.charCodeAt(0))>>>0;return String(h)};
+const normPw=s=>String(s).trim();const normCode=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,"");
+function newCode(){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";const r=new Uint32Array(8);crypto.getRandomValues(r);const c=[...r].map(x=>A[x%A.length]).join("");return c.slice(0,4)+"-"+c.slice(4)}
+const unlock=()=>{try{sessionStorage.setItem(K("tev"),"1")}catch(e){}open=true;main()};
+const SUBJ=k=>(window.SUBJS||{})[k];
+
+/* Vaiko ataskaita iš QR kodo ar nuorodos – rodoma be slaptažodžio, nes atsakymų joje nėra */
+function received(code,saved){const r=U.parseCode(code);if(!r)return`<div class="warn">Nepavyko perskaityti ataskaitos kodo.</div>`;
+  return`<div class="rl">${r.subj.map((o,i)=>{const x=U.TESTS[i];if(!o)return`<div class="ri"><b>${esc(x.t)}</b><span>dar nepradėta</span></div>`;const D=SUBJ(x.key);
+    return`<div class="ri"><b>${esc(x.t)}</b> <small>${esc(U.left(x))}</small><span>Atlikta <b>${o.done} iš ${o.n}</b> · įvertinimas <b>${o.done?o.g1+"/10":"–"}</b> · po taisymo ${o.done?o.g2+"/10":"–"}${o.kt!=null?` · bandomasis <b>${o.kt}/10</b>`:""}${o.due?` · kartoti ${o.due}`:""}</span>${o.weak.length&&D?`<span class="tip">Pakartoti: ${o.weak.map(w=>D.topics[w]?esc(D.topics[w].n):"").filter(Boolean).join(", ")}</span>`:""}</div>`}).join("")}</div><p class="tip">Ataskaita iš ${esc(r.date)}. Įvertinimas – pagal atsakymus iš pirmo karto.</p>`}
+function fromLink(){const m=location.hash.match(/^#r=(.+)$/);if(!m)return false;const code=decodeURIComponent(m[1]);
+  app.innerHTML=`<section class="sec"><h2>Vaiko ataskaita</h2>${received(code)}
+   <div class="row"><button class="btn" id="keep">Išsaugoti šiame telefone</button><a class="btn ghost" href="tevams.html">Į tėvų puslapį</a></div><p class="hint" id="kh" hidden></p>
+   <p class="tip">Išsaugojus galėsite matyti, kaip vaikui sekasi laikui bėgant. Ataskaita saugoma tik šiame įrenginyje.</p></section>`;
+  document.getElementById("keep").onclick=()=>{const L=U.J(K("gauta"),[]);if(!L.some(x=>x.c===code))L.push({c:code,t:Date.now()});ls.set(K("gauta"),JSON.stringify(L.slice(-30)));const h=document.getElementById("kh");h.textContent="Išsaugota. Ją rasite tėvų puslapyje, skiltyje „Gautos ataskaitos“.";h.hidden=false};
+  return true}
+
+function gate(){const has=!!ls.get(K("pin"));const log=U.J(K("pinlog"),[]);
+  app.innerHTML=`<div class="pin">${has?`<h2>Įveskite tėvų slaptažodį</h2>`:`<h2>Sukurkite tėvų slaptažodį</h2><p>Šioje dalyje yra atsakymai. Slaptažodis apsaugo juos nuo vaiko akių. Tai gali būti žodis, sakinys ar skaičiai – mažiausiai 4 simboliai. Jis saugomas tik šiame įrenginyje ir niekur nesiunčiamas.</p>`}
+  <input id="pw" class="fld" type="password" autocomplete="${has?"current-password":"new-password"}" aria-label="Slaptažodis" placeholder="Slaptažodis">
+  ${has?"":`<input id="pw2" class="fld" type="password" autocomplete="new-password" aria-label="Pakartokite slaptažodį" placeholder="Pakartokite slaptažodį">`}
+  <label class="tip"><input type="checkbox" id="show"> Rodyti slaptažodį</label><br>
+  <button class="btn" id="go">${has?"Atrakinti":"Sukurti"}</button><p class="hint" id="ph" hidden></p>
+  ${has?`<details class="ans"><summary>Pamiršote slaptažodį?</summary>
+   <p>Įveskite <b>atkūrimo kodą</b>, kurį gavote kurdami slaptažodį:</p><input id="rc" class="fld" autocomplete="off" placeholder="XXXX-XXXX"><button class="btn ghost" id="rcgo">Sukurti naują slaptažodį</button>
+   <p class="tip">Neturite ir kodo? <button class="btn ghost sm" id="nocode">Atkurti be kodo</button> Vaiko pažanga neišsitrins, bet tėvų puslapyje liks pažyma, kada slaptažodis buvo atkurtas be kodo – taip pastebėsite, jei tai padarė ne jūs.</p></details>`:""}</div>`;
+  const msg=m=>{const h=document.getElementById("ph");h.textContent=m;h.hidden=false};
+  document.getElementById("show").onchange=e=>app.querySelectorAll("input[type=password],input.pwshow").forEach(i=>{i.type=e.target.checked?"text":"password";i.classList.add("pwshow")});
+  const go=async()=>{const v=normPw(document.getElementById("pw").value);if(v.length<4)return msg("Mažiausiai 4 simboliai.");
+    if(!has){if(v!==normPw(document.getElementById("pw2").value))return msg("Slaptažodžiai nesutampa.");const code=newCode();
+      ls.set(K("pin"),"s2:"+await sha(v));ls.set(K("pinrec"),await sha("rc:"+normCode(code)));
+      app.innerHTML=`<div class="pin"><h2>Atkūrimo kodas</h2><p>Jei pamiršite slaptažodį, šiuo kodu galėsite susikurti naują. <b>Užsirašykite arba nufotografuokite.</b> Daugiau jo nerodysime.</p><div class="code">${code}</div><p></p><button class="btn" id="ok">Užsirašiau, tęsti</button></div>`;
+      document.getElementById("ok").onclick=unlock;return}
+    const st=ls.get(K("pin"));const ok=st.startsWith("s2:")?st===("s2:"+await sha(v)):st===legacy(v);if(!ok)return msg("Neteisingas slaptažodis.");
+    if(!st.startsWith("s2:"))ls.set(K("pin"),"s2:"+await sha(v));unlock()};
+  document.getElementById("go").onclick=go;document.getElementById("pw").onkeydown=e=>{if(e.key==="Enter")go()};
+  if(has){document.getElementById("rcgo").onclick=async()=>{const c=normCode(document.getElementById("rc").value);if(ls.get(K("pinrec"))&&ls.get(K("pinrec"))===await sha("rc:"+c)){ls.del(K("pin"));gate();msg("Kodas teisingas. Sukurkite naują slaptažodį.")}else msg("Neteisingas atkūrimo kodas.")};
+    document.getElementById("nocode").onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tikrai atkurti? Spausk dar kartą";return}const L=U.J(K("pinlog"),[]);L.push(new Date().toLocaleString("lt-LT"));ls.set(K("pinlog"),JSON.stringify(L));ls.del(K("pin"));ls.del(K("pinrec"));gate()}}}
+
+const pref=id=>id?id+"-":"";
+function repText(id){const rows=U.TESTS.map(x=>({x,r:U.J(K("sum-"+pref(id)+x.key),null)}));
+  return{rows,txt:`${U.SITE.name}: ataskaita (${new Date().toLocaleDateString("lt-LT")})\n\n`+rows.filter(o=>o.r&&o.r.done).map(({x,r})=>`${r.title}\n${U.testDate(x)}. Atlikta ${r.done} iš ${r.n}. Įvertinimas ${r.g1}/10${r.done<r.n?" (preliminarus)":""}, po taisymo ${r.g2}/10.`+(r.kt&&r.kt.length?` Bandomasis kontrolinis: ${r.kt.map(h=>h.g+"/10").join(", ")}.`:"")+(r.advice&&r.advice.length?`\nPakartoti: ${r.advice.join(", ")}`:"")).join("\n\n")}}
+function main(){if(fromLink())return;if(!open)return gate();const P=U.profiles();const ids=P.length?P.map(p=>p.id):[""];if(!ids.includes(who))who=ids[0];
+  const {rows,txt}=repText(who);const gauta=U.J(K("gauta"),[]);const log=U.J(K("pinlog"),[]);
+  const shareMsg=`Sveiki! Pasidalinu nemokama svetaine, kurioje vaikai gali pasiruošti kontroliniams: ${U.SITE.url}\nNereikia registruotis, jokių asmens duomenų. Atidarykite naršyklėje (ne Messenger viduje) ir, jei norite, įsidiekite kaip programėlę.`;
+  app.innerHTML=`
+  ${log.length?`<div class="warn">Dėmesio: slaptažodis buvo atkurtas be kodo: ${log.map(esc).join(", ")}. Jei to nedarėte jūs – galbūt atsakymus matė vaikas.</div>`:""}
+  <section class="sec"><h2>Šio įrenginio ataskaita</h2>
+   ${P.length>1?`<div class="tabs">${P.map(p=>`<button data-who="${esc(p.id)}" aria-pressed="${p.id===who}">${esc(p.n)}</button>`).join("")}</div>`:""}
+   <div class="rl">${rows.map(({x,r})=>`<div class="ri"><b><a href="${x.href}">${esc(x.t)}</a></b> <small>${esc(U.left(x))}</small><span>${r&&r.done?`Atlikta <b>${r.done} iš ${r.n}</b> · įvertinimas <b>${r.g1}/10</b> · po taisymo ${r.g2}/10${r.kt&&r.kt.length?` · bandomasis <b>${r.kt[r.kt.length-1].g}/10</b>`:""}${r.due?` · kartoti ${r.due}`:""}`:"dar nepradėta"}</span></div>`).join("")}</div>
+   ${rows.some(o=>o.r&&o.r.advice&&o.r.advice.length)?`<p><b>Silpniausios temos:</b> ${rows.filter(o=>o.r&&o.r.advice&&o.r.advice.length).map(o=>esc(o.x.t)+": "+esc(o.r.advice.slice(0,2).join(", "))).join("; ")}</p>`:""}
+   <p class="tip">Čia – tik šiame telefone ar planšetėje atliktos užduotys. Jei vaikas mokosi savo telefone, žr. skiltį „Gautos ataskaitos“.</p>
+   <div class="share"><button class="btn" id="sh">Siųsti</button><button class="btn ghost" id="cp">Kopijuoti</button></div><p class="hint" id="rh" hidden></p></section>
+
+  <section class="sec"><h2>Gautos ataskaitos (iš vaiko telefono)</h2>
+   <p><b>Kaip tai veikia:</b> vaikas savo telefone atidaro bet kurio dalyko skiltį „Ataskaita“ – ten yra QR kodas. Jūs nuskenuojate jį savo telefono kamera ir pamatote rezultatus. Kode yra tik skaičiai – jokių vardų ar asmens duomenų, niekas niekur nesaugoma, tik jūsų telefone, jei paspausite „Išsaugoti“.</p>
+   ${gauta.length?gauta.slice().reverse().map((g,i)=>`<details class="rcv" ${i===0?"open":""}><summary><b>${esc((U.parseCode(g.c)||{}).date||"")}</b></summary>${received(g.c)}</details>`).join(""):`<p class="tip">Dar negauta nė vienos ataskaitos.</p>`}
+  </section>
+
+  <section class="sec"><h2>Atsisiųsti ir spausdinti</h2>
+   <p>Kiekvienam dalykui: atmintinė, užduočių lapas, kontrolinis ir jų atsakymai (PDF arba Word).</p>
+   ${U.TESTS.map(x=>{const D=SUBJ(x.key);if(!D||!D.dl)return"";const A=f=>`<a class="btn ghost sm" href="atsisiusti/${D.dl}-${f}.pdf" download>PDF</a><a class="btn ghost sm" href="atsisiusti/${D.dl}-${f}.docx" download>Word</a>`;
+     return`<div class="prt"><b>${esc(D.title)}</b><span>Atmintinė</span>${A("atmintine")}<span>Užduotys</span>${A("uzduotys")}<span>Kontrolinis</span>${A("kontrolinis")}<span><b>Atsakymai</b></span>${A("atsakymai")}</div>`}).join("")}
+   <h3>Naujas kontrolinio variantas</h3>
+   <p>Kiekvieną kartą sukuriamas naujas variantas iš 20 klausimų (laikas – ${U.KT_MIN} min.). Jei vaikas kontrolinį atsispausdino pats, atsakymus rasite pagal <b>varianto numerį</b> lapo viršuje.</p>
+   ${U.TESTS.map(x=>{const D=SUBJ(x.key);return D?`<div class="prt"><b>${esc(D.title)}</b><button class="btn sm" data-pr="${x.key}" data-a="0">Vaikui</button><button class="btn ghost sm" data-pr="${x.key}" data-a="1">Su atsakymais</button><input class="vin" inputmode="numeric" maxlength="4" data-v="${x.key}" aria-label="Varianto numeris" placeholder="Nr."><button class="btn ghost sm" data-va="${x.key}">Atsakymai pagal Nr.</button>${U.mistakesTasks(D,U.J(K(pref(who)+x.key),null)).length?`<button class="btn ghost sm" data-kl="${x.key}">Klaidų lapas su atsakymais</button>`:""}</div>`:""}).join("")}
+  </section>
+
+  <section class="sec"><h2>Užduočių „Ant lapo“ atsakymai</h2>
+   ${U.TESTS.map(x=>{const D=SUBJ(x.key),A=(window.ATS||{})[x.key];return D&&A?`<details class="ansd"><summary>${esc(D.title)}</summary>${A.map((a,i)=>`<h4>Ant lapo ${i+1}. ${fmt(esc(a[0]))}</h4>${fmt(a[1])}`).join("")}</details>`:""}).join("")}
+  </section>
+
+  <section class="sec"><h2>Pasidalinti su kitais tėvais</h2>
+   <p>Nuskenuokite QR kodą arba nusiųskite žinutę:</p>
+   <div class="qrbox">${U.qrSvg(U.SITE.url,5)}</div>
+   <div class="msg" id="smsg">${esc(shareMsg)}</div>
+   <div class="share"><button class="btn" id="ssh">Siųsti žinutę</button><button class="btn ghost" id="scp">Kopijuoti</button></div><p class="hint" id="sh2" hidden></p>
+  </section>
+
+  <section class="sec"><h2>Perkelti pažangą į kitą telefoną</h2>
+   <p>1) Šiame įrenginyje spauskite „Atsisiųsti pažangos failą“. 2) Nusiųskite failą į kitą įrenginį. 3) Ten atidarykite šį puslapį ir spauskite „Įkelti pažangos failą“. Slaptažodis neperkeliamas.</p>
+   <div class="row"><button class="btn ghost" id="exp">Atsisiųsti pažangos failą</button><label class="btn ghost">Įkelti pažangos failą<input type="file" id="imp" accept=".json,application/json" hidden></label></div><p class="hint" id="ih" hidden></p>
+  </section>
+
+  <section class="sec"><h2>Duomenys ir saugumas</h2>
+   <p>Visa pažanga, užrašai ir vardai saugomi tik šio įrenginio naršyklėje. Svetainė neturi paskyrų ir nieko nesiunčia. Plačiau – <a href="privatumas.html">privatumo politikoje</a>.</p>
+   <div class="row"><button class="btn ghost" id="lock">Užrakinti</button><button class="btn ghost" id="newpin">Pakeisti slaptažodį</button><button class="btn ghost" id="wipe">Ištrinti visą pažangą šiame įrenginyje</button></div><p class="hint" id="dh" hidden></p>
+  </section>`;
+  app.querySelectorAll("[data-who]").forEach(b=>b.onclick=()=>{who=b.dataset.who;main()});
+  const msg=(id,m)=>{const h=document.getElementById(id);h.textContent=m;h.hidden=false};
+  const copy=async(t,id)=>{try{await navigator.clipboard.writeText(t);msg(id,"Nukopijuota.")}catch(e){msg(id,"Nepavyko nukopijuoti – pažymėkite tekstą ir nukopijuokite ranka.")}};
+  document.getElementById("sh").onclick=async()=>{if(navigator.share){try{await navigator.share({title:"Ataskaita",text:txt})}catch(e){}}else copy(txt,"rh")};
+  document.getElementById("cp").onclick=()=>copy(txt,"rh");
+  document.getElementById("ssh").onclick=async()=>{if(navigator.share){try{await navigator.share({text:shareMsg})}catch(e){}}else copy(shareMsg,"sh2")};
+  document.getElementById("scp").onclick=()=>copy(shareMsg,"sh2");
+  app.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{const seed=1000+Math.floor(Math.random()*9000);U.printHTML(U.printSheet(SUBJ(b.dataset.pr),seed,b.dataset.a==="1"))});
+  app.querySelectorAll("[data-va]").forEach(b=>b.onclick=()=>{const inp=app.querySelector(`[data-v="${b.dataset.va}"]`),v=inp.value.trim();if(!/^\d{4}$/.test(v)){inp.focus();return}
+    const html=U.printSheet(SUBJ(b.dataset.va),+v,true);const i=html.indexOf('<div class="sheet"><div class="pbreak">');U.printHTML(i>0?html.slice(i):html)});
+  app.querySelectorAll("[data-kl]").forEach(b=>b.onclick=()=>U.printHTML(U.mistakesSheet(SUBJ(b.dataset.kl),U.J(K(pref(who)+b.dataset.kl),null),true)));
+  document.getElementById("exp").onclick=()=>{const blob=new Blob([U.exportData()],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=NS+"-pazanga-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);msg("ih","Failas atsisiųstas.")};
+  document.getElementById("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const n=U.importData(r.result);msg("ih",`Įkelta (${n} įrašų). Atnaujinkite puslapį.`)}catch(x){msg("ih","Šis failas netinka. Pasirinkite pažangos failą iš šios svetainės.")}};r.readAsText(f)};
+  document.getElementById("lock").onclick=()=>{try{sessionStorage.removeItem(K("tev"))}catch(e){}open=false;gate()};
+  document.getElementById("newpin").onclick=()=>{ls.del(K("pin"));ls.del(K("pinrec"));try{sessionStorage.removeItem(K("tev"))}catch(e){}open=false;gate()};
+  document.getElementById("wipe").onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tikrai? Pažanga, užrašai ir vardai bus ištrinti. Spausk dar kartą.";return}
+    ls.keys().filter(k=>k.startsWith(NS+"-")&&!/-(pin|pinrec|pinlog)$/.test(k)).forEach(k=>ls.del(k));b.textContent="Ištrinta";msg("dh","Visa pažanga šiame įrenginyje ištrinta.")};
+}
+addEventListener("hashchange",main);
+main();
+}
+</script>
+</body>
+</html>
