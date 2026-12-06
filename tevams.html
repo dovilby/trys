@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#5b2a86">
 <meta name="robots" content="noindex">
 <title>Tėvams – 3 klasė</title>
-<link rel="stylesheet" href="assets/engine.css?v=21">
+<link rel="stylesheet" href="assets/engine.css?v=24">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/favicon-32.png">
 <style>
@@ -38,9 +38,9 @@ main{max-width:920px;margin:0 auto;padding:12px max(5vw,16px) 40px}
 <div id="inapp"></div>
 <header class="top"><a href="./">← Visi dalykai</a><h1>Tėvams</h1><p>Ataskaitos, spausdinimas ir atsakymai. Vaikams šios dalies nereikia.</p></header>
 <main id="app"></main>
-<script src="assets/site.js?v=21"></script>
+<script src="assets/site.js?v=24"></script>
 <script src="assets/qrcode.js"></script>
-<script src="assets/core.js?v=21"></script>
+<script src="assets/core.js?v=24"></script>
 <script src="3-klase/data/matematika.js"></script>
 <script src="3-klase/data/matematika-ats.js"></script>
 <script src="3-klase/data/lietuviu.js"></script>
@@ -55,6 +55,10 @@ let who=U.prof();
 async function sha(t){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(NS+"|"+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=5381;for(const c of NS+"|"+t)h=(h*33+c.charCodeAt(0))>>>0;return"w"+h}}
 const legacy=s=>{let h=5381;for(const c of "uzd"+s)h=(h*33+c.charCodeAt(0))>>>0;return String(h)};
 const normPw=s=>String(s).trim();const normCode=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,"");
+/* Tėvų kodas: be jo šiame įrenginyje negalima susikurti slaptažodžio ar jo atkurti be atkūrimo kodo. Saugoma tik kodo santrauka. */
+const PCH="03ed5ea98a3b8da53013fe0c39323e2ce0c34dfeb60a344e067375c03ae38d05";
+const lt2a=s=>String(s).replace(/[ąčęėįšųūž]/gi,c=>({ą:"a",č:"c",ę:"e",ė:"e",į:"i",š:"s",ų:"u",ū:"u",ž:"z"})[c.toLowerCase()]);
+async function pcOk(v){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("tevu-kodas|"+normCode(lt2a(v))));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")===PCH}catch(e){return false}}
 function newCode(){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";const r=new Uint32Array(8);crypto.getRandomValues(r);const c=[...r].map(x=>A[x%A.length]).join("");return c.slice(0,4)+"-"+c.slice(4)}
 const unlock=()=>{try{sessionStorage.setItem(K("tev"),"1")}catch(e){}open=true;main()};
 const SUBJ=k=>(window.SUBJS||{})[k];
@@ -66,7 +70,7 @@ function received(code,saved){const r=U.parseCode(code);if(!r)return`<div class=
 /* Susieti vaikai tėvų telefone: {kodas: {n: pavadinimas, L: [{c, t}]}} – saugoma tik šiame įrenginyje */
 const kids=()=>U.J(K("vaikai"),{}),setKids=o=>ls.set(K("vaikai"),JSON.stringify(o));
 function addTo(k,code){const o=kids();const x=o[k];if(!x.L.some(y=>y.c===code))x.L.push({c:code,t:Date.now()});x.L=x.L.slice(-30);setKids(o)}
-function fromLink(){const m=location.hash.match(/^#r=([^&]+)(?:&k=([a-z0-9]{8}))?$/);if(!m)return false;const code=decodeURIComponent(m[1]),k=m[2]||"";const known=k&&kids()[k];
+function fromLink(){const m=location.hash.match(/^#r=([^&]+)(?:&k=([a-z0-9]{8}))?$/);if(!m)return false;let code="";try{code=decodeURIComponent(m[1])}catch(e){code="?"}const k=m[2]||"";if(!U.parseCode(code)){app.innerHTML=`<section class="sec"><h2>Vaiko ataskaita</h2>${received(code)}<p>Nuoroda sugadinta arba nepilna. Paprašykite vaiko atsiųsti ją dar kartą.</p><div class="row"><a class="btn ghost" href="tevams.html">Į tėvų puslapį</a></div></section>`;return true}const known=k&&kids()[k];
   if(known){addTo(k,code);app.innerHTML=`<section class="sec"><h2>${esc(known.n)} – nauja ataskaita</h2><div class="okmsg">Ataskaita išsaugota šiame telefone – kortelė „${esc(known.n)}“ atnaujinta.</div>${received(code)}<div class="row"><a class="btn" href="tevams.html">Į tėvų puslapį</a></div></section>`;return true}
   app.innerHTML=`<section class="sec"><h2>Vaiko ataskaita</h2>${received(code)}
    ${k?`<label class="lbl2" for="kn">Kaip pavadinti šią vaiko kortelę? (pvz., vardas – jis lieka tik šiame telefone)</label><input id="kn" maxlength="20" autocomplete="off" placeholder="pvz., Jonas">`:""}
@@ -78,27 +82,28 @@ function fromLink(){const m=location.hash.match(/^#r=([^&]+)(?:&k=([a-z0-9]{8}))
     h.hidden=false};
   return true}
 
-function gate(){const has=!!ls.get(K("pin"));const log=U.J(K("pinlog"),[]);
-  app.innerHTML=`<div class="pin">${has?`<h2>Įveskite tėvų slaptažodį</h2>`:`<h2>Sukurkite tėvų slaptažodį</h2><p>Šioje dalyje yra atsakymai. Slaptažodis apsaugo juos nuo vaiko akių. Tai gali būti žodis, sakinys ar skaičiai – mažiausiai 4 simboliai. Jis saugomas tik šiame įrenginyje ir niekur nesiunčiamas.</p>`}
-  <input id="pw" class="fld" type="password" autocomplete="${has?"current-password":"new-password"}" aria-label="Slaptažodis" placeholder="Slaptažodis">
+let pcPassed=false;
+function gate(mode){const change=mode==="change",has=!!ls.get(K("pin"))&&!change&&!pcPassed,needPc=has&&!ls.get(K("pcv"));const log=U.J(K("pinlog"),[]);
+  app.innerHTML=`<div class="pin">${has?`<h2>Įveskite tėvų slaptažodį</h2>`:(pcPassed||change?`<h2>${change?"Pakeiskite":"Sukurkite naują"} tėvų slaptažodį</h2><p>Įveskite naują slaptažodį – žodį, sakinį ar skaičius, mažiausiai 4 simbolius. Jis saugomas tik šiame įrenginyje ir niekur nesiunčiamas.</p>`:`<h2>Sukurkite tėvų slaptažodį</h2><p>Šioje dalyje yra atsakymai, todėl ją gali atrakinti tik tėvai. Pirmiausia įveskite <b>tėvų kodą</b>, kurį gavote kartu su svetainės nuoroda. Tada susikurkite savo slaptažodį – žodį, sakinį ar skaičius, mažiausiai 4 simbolius. Slaptažodis saugomas tik šiame įrenginyje ir niekur nesiunčiamas.</p><input id="pc" class="fld" autocomplete="off" autocapitalize="characters" aria-label="Tėvų kodas" placeholder="Tėvų kodas">`)}
+  ${needPc?`<p class="tip">Atnaujinome apsaugą: šį kartą dar įveskite <b>tėvų kodą</b>, kurį gavote kartu su svetainės nuoroda. Vėliau užteks slaptažodžio.</p><input id="pc" class="fld" autocomplete="off" autocapitalize="characters" aria-label="Tėvų kodas" placeholder="Tėvų kodas">`:""}<input id="pw" class="fld" type="password" autocomplete="${has?"current-password":"new-password"}" aria-label="Slaptažodis" placeholder="Slaptažodis">
   ${has?"":`<input id="pw2" class="fld" type="password" autocomplete="new-password" aria-label="Pakartokite slaptažodį" placeholder="Pakartokite slaptažodį">`}
   <label class="tip"><input type="checkbox" id="show"> Rodyti slaptažodį</label><br>
-  <button class="btn" id="go">${has?"Atrakinti":"Sukurti"}</button><p class="hint" id="ph" hidden></p>
+  <div class="row"><button class="btn" id="go">${has?"Atrakinti":change?"Išsaugoti":"Sukurti"}</button>${change?`<button class="btn ghost" id="cancel">Atšaukti</button>`:""}</div><p class="hint" id="ph" hidden></p>
   ${has?`<details class="ans"><summary>Pamiršote slaptažodį?</summary>
-   <p>Įveskite <b>atkūrimo kodą</b>, kurį gavote kurdami slaptažodį:</p><input id="rc" class="fld" autocomplete="off" placeholder="XXXX-XXXX"><button class="btn ghost" id="rcgo">Sukurti naują slaptažodį</button>
-   <p class="tip">Neturite ir kodo? <button class="btn ghost sm" id="nocode">Atkurti be kodo</button> Vaiko pažanga neišsitrins, bet tėvų puslapyje liks pažyma, kada slaptažodis buvo atkurtas be kodo – taip pastebėsite, jei tai padarė ne jūs.</p></details>`:""}</div>`;
-  const msg=m=>{const h=document.getElementById("ph");h.textContent=m;h.hidden=false};
+   <p>Įveskite <b>atkūrimo kodą</b>, kurį gavote kurdami slaptažodį:</p><input id="rc" class="fld" autocomplete="off" placeholder="XXXX-XXXX"><button class="btn ghost" id="rcgo">Tęsti su atkūrimo kodu</button>
+   <p>Neturite atkūrimo kodo? Įveskite <b>tėvų kodą</b>, kurį gavote kartu su svetainės nuoroda:</p><input id="pc2" class="fld" autocomplete="off" autocapitalize="characters" aria-label="Tėvų kodas" placeholder="Tėvų kodas"><button class="btn ghost" id="nocode">Tęsti su tėvų kodu</button><p class="hint" id="ph2" hidden></p><p class="tip">Vaiko pažanga neišsitrins. Tėvų puslapyje liks pažyma, kada slaptažodis buvo atkurtas tėvų kodu.</p></details>`:""}</div>`;
+  const msg=(m,ok,id)=>{const h=document.getElementById(id||"ph");h.textContent=m;h.hidden=false;h.style.color=ok?"var(--ok,#1b7f3b)":""};const msg2=m=>msg(m,false,"ph2");
   document.getElementById("show").onchange=e=>app.querySelectorAll("input[type=password],input.pwshow").forEach(i=>{i.type=e.target.checked?"text":"password";i.classList.add("pwshow")});
-  const go=async()=>{const v=normPw(document.getElementById("pw").value);if(v.length<4)return msg("Mažiausiai 4 simboliai.");
+  const go=async()=>{if(!has&&!pcPassed&&!change&&!(await pcOk(document.getElementById("pc").value)))return msg("Neteisingas tėvų kodas. Jį gavote kartu su svetainės nuoroda.");const v=normPw(document.getElementById("pw").value);if(v.length<4)return msg("Mažiausiai 4 simboliai.");
     if(!has){if(v!==normPw(document.getElementById("pw2").value))return msg("Slaptažodžiai nesutampa.");const code=newCode();
-      ls.set(K("pin"),"s2:"+await sha(v));ls.set(K("pinrec"),await sha("rc:"+normCode(code)));
+      ls.set(K("pin"),"s2:"+await sha(v));ls.set(K("pinrec"),await sha("rc:"+normCode(code)));ls.set(K("pcv"),"1");pcPassed=false;
       app.innerHTML=`<div class="pin"><h2>Atkūrimo kodas</h2><p>Jei pamiršite slaptažodį, šiuo kodu galėsite susikurti naują. <b>Užsirašykite arba nufotografuokite.</b> Daugiau jo nerodysime.</p><div class="code">${code}</div><p></p><button class="btn" id="ok">Užsirašiau, tęsti</button></div>`;
       document.getElementById("ok").onclick=unlock;return}
-    const st=ls.get(K("pin"));const ok=st.startsWith("s2:")?st===("s2:"+await sha(v)):st===legacy(v);if(!ok)return msg("Neteisingas slaptažodis.");
+    const st=ls.get(K("pin"));const ok=st.startsWith("s2:")?st===("s2:"+await sha(v)):st===legacy(v);if(!ok)return msg("Neteisingas slaptažodis.");if(needPc){if(!(await pcOk(document.getElementById("pc").value)))return msg("Neteisingas tėvų kodas.");ls.set(K("pcv"),"1")}
     if(!st.startsWith("s2:"))ls.set(K("pin"),"s2:"+await sha(v));unlock()};
-  document.getElementById("go").onclick=go;document.getElementById("pw").onkeydown=e=>{if(e.key==="Enter")go()};
-  if(has){document.getElementById("rcgo").onclick=async()=>{const c=normCode(document.getElementById("rc").value);if(ls.get(K("pinrec"))&&ls.get(K("pinrec"))===await sha("rc:"+c)){ls.del(K("pin"));gate();msg("Kodas teisingas. Sukurkite naują slaptažodį.")}else msg("Neteisingas atkūrimo kodas.")};
-    document.getElementById("nocode").onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tikrai atkurti? Spausk dar kartą";return}const L=U.J(K("pinlog"),[]);L.push(new Date().toLocaleString("lt-LT"));ls.set(K("pinlog"),JSON.stringify(L));ls.del(K("pin"));ls.del(K("pinrec"));gate()}}}
+  document.getElementById("go").onclick=go;app.querySelectorAll("#pc,#pw2").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")go()});const rcI=document.getElementById("rc"),pc2I=document.getElementById("pc2");if(rcI)rcI.onkeydown=e=>{if(e.key==="Enter")document.getElementById("rcgo").click()};if(pc2I)pc2I.onkeydown=e=>{if(e.key==="Enter")document.getElementById("nocode").click()};if(change)document.getElementById("cancel").onclick=()=>main();document.getElementById("pw").onkeydown=e=>{if(e.key==="Enter")go()};
+  if(has){document.getElementById("rcgo").onclick=async()=>{const c=normCode(document.getElementById("rc").value);if(ls.get(K("pinrec"))&&ls.get(K("pinrec"))===await sha("rc:"+c)){pcPassed=true;gate();msg("Atkūrimo kodas teisingas. Sukurkite naują slaptažodį.",true)}else msg2("Neteisingas atkūrimo kodas.")};
+    document.getElementById("nocode").onclick=async()=>{if(!(await pcOk(document.getElementById("pc2").value)))return msg2("Neteisingas tėvų kodas.");const L=U.J(K("pinlog"),[]);L.push(new Date().toLocaleString("lt-LT"));ls.set(K("pinlog"),JSON.stringify(L));pcPassed=true;gate();msg("Tėvų kodas teisingas. Sukurkite naują slaptažodį.",true)}}}
 
 const pref=id=>id?id+"-":"";
 const MN=["Sausis","Vasaris","Kovas","Balandis","Gegužė","Birželis","Liepa","Rugpjūtis","Rugsėjis","Spalis","Lapkritis","Gruodis"];
@@ -110,7 +115,7 @@ function repText(id){const rows=U.TESTS.map(x=>({x,r:U.J(K("sum-"+pref(id)+x.key
 function main(){if(fromLink())return;if(!open)return gate();const P=U.profiles();const ids=P.length?P.map(p=>p.id):[""];if(!ids.includes(who))who=ids[0];
   const {rows,txt}=repText(who);const gauta=U.J(K("gauta"),[]);const log=U.J(K("pinlog"),[]);
   app.innerHTML=`
-  ${log.length?`<div class="warn">Dėmesio: slaptažodis buvo atkurtas be kodo: ${log.map(esc).join(", ")}. Jei to nedarėte jūs – galbūt atsakymus matė vaikas.</div>`:""}
+  ${log.length?`<div class="warn">Dėmesio: slaptažodis buvo atkurtas tėvų kodu (be atkūrimo kodo): ${log.map(esc).join(", ")}. Jei to nedarėte jūs – galbūt atsakymus matė vaikas.</div>`:""}
   <section class="sec"><h2>Šio įrenginio ataskaita</h2>
    ${P.length>1?`<div class="tabs">${P.map(p=>`<button data-who="${esc(p.id)}" aria-pressed="${p.id===who}">${esc(p.n)}</button>`).join("")}</div>`:""}
    <div class="rl">${rows.map(({x,r})=>`<div class="ri"><b><a href="${x.href}">${esc(x.t)}</a></b> <small>${esc(U.left(x))}</small><span>${r&&r.done?`Atlikta <b>${r.done} iš ${r.n}</b> · ${(r.lv??r.lvi)!=null?`lygis <b>${esc(U.LVN[r.lv??r.lvi])}</b>${r.ktp!=null?` · bandomasis <b>${r.ktp} %</b>`:""}`:`įvertinimas <b>${r.g1}/10</b> · po taisymo ${r.g2}/10${r.kt&&r.kt.length?` · bandomasis <b>${r.kt[r.kt.length-1].g}/10</b>`:""}`}${r.due?` · kartoti ${r.due}`:""}`:"dar nepradėta"}</span></div>`).join("")}</div>
@@ -161,9 +166,9 @@ function main(){if(fromLink())return;if(!open)return gate();const P=U.profiles()
   document.getElementById("exp").onclick=()=>{const blob=new Blob([U.exportData()],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=NS+"-pazanga-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);msg("ih","Failas atsisiųstas.")};
   document.getElementById("imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const n=U.importData(r.result);msg("ih",`Įkelta (${n} įrašų). Atnaujinkite puslapį.`)}catch(x){msg("ih","Šis failas netinka. Pasirinkite pažangos failą iš šios svetainės.")}};r.readAsText(f)};
   document.getElementById("lock").onclick=()=>{try{sessionStorage.removeItem(K("tev"))}catch(e){}open=false;gate()};
-  document.getElementById("newpin").onclick=()=>{ls.del(K("pin"));ls.del(K("pinrec"));try{sessionStorage.removeItem(K("tev"))}catch(e){}open=false;gate()};
+  document.getElementById("newpin").onclick=()=>{gate("change");scrollTo(0,0)};
   document.getElementById("wipe").onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tikrai? Pažanga, užrašai ir vardai bus ištrinti. Spausk dar kartą.";return}
-    ls.keys().filter(k=>k.startsWith(NS+"-")&&!/-(pin|pinrec|pinlog)$/.test(k)).forEach(k=>ls.del(k));b.textContent="Ištrinta";msg("dh","Visa pažanga šiame įrenginyje ištrinta.")};
+    ls.keys().filter(k=>k.startsWith(NS+"-")&&!/-(pin|pinrec|pinlog|pcv)$/.test(k)).forEach(k=>ls.del(k));b.textContent="Ištrinta";msg("dh","Visa pažanga šiame įrenginyje ištrinta.")};
   app.querySelectorAll("[data-unpair]").forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tikrai pašalinti? Spausk dar kartą";return}const o=kids();delete o[b.dataset.unpair];setKids(o);main()});
 }
 addEventListener("hashchange",main);
