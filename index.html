@@ -8,7 +8,7 @@
 <meta name="description" content="Užduotys 3 klasei: matematika – reiškiniai ir lygtys.">
 <meta name="robots" content="noindex, nofollow">
 <title>3 klasė – pasiruošimas kontroliniams</title>
-<link rel="stylesheet" href="assets/engine.css?v=7">
+<link rel="stylesheet" href="assets/engine.css?v=8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="icon" href="assets/favicon-32.png">
@@ -31,6 +31,11 @@ main{max-width:920px;margin:0 auto;padding:12px max(5vw,16px) 40px}
 .seg2 button[aria-pressed=true]{background:var(--hd);color:#fff}
 .subj{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-left:8px solid var(--hd);border-radius:14px;padding:12px 14px;margin:10px 0;min-height:76px}
 .subj.past{opacity:.6;border-left-color:var(--line)}
+.donehd{margin:22px 0 4px}
+.donecard{margin:10px 0}
+.donecard .subj{margin:0 0 6px}
+.donecard .rv{display:flex;flex-wrap:wrap;gap:8px}
+.donecard .rv .btn{flex:1 1 150px}
 .subj b{display:block;font-size:18px;line-height:1.25}.subj .t{color:var(--mute);font-size:14px;display:block}
 .subj .d{flex:none;background:var(--hdl);color:var(--acc);border-radius:10px;padding:6px 8px;font-weight:900;font-size:13px;text-align:center;min-width:64px;line-height:1.2}
 .subj .d big{display:block;font-size:22px}
@@ -88,8 +93,8 @@ footer a{color:var(--acc);font-weight:700}
 </div>
 </main>
 <footer><b>Svetainė skirta tik vienos klasės mokiniams – prašome nuorodos neplatinti kitiems.</b><br>Nemokama mokymosi svetainė 3 klasės mokiniams. Užduotys parengtos pagal mokyklinius vadovėlius. <a href="privatumas.html">Privatumo politika</a></footer>
-<script src="assets/site.js?v=7"></script>
-<script src="assets/core.js?v=7"></script>
+<script src="assets/site.js?v=8"></script>
+<script src="assets/core.js?v=8"></script>
 <script>
 {
 const U=UZD,{ls,esc}=U;
@@ -104,7 +109,8 @@ function hero(){const up=U.TESTS.filter(x=>x.d&&U.daysTo(x.d2||x.d)>=0).sort((a,
 function due(){const n=U.TESTS.map(x=>sum(x.key)).filter(Boolean).reduce((s,r)=>s+(r.due||0),0);document.getElementById("due").innerHTML=n?`<a class="due-all" href="${U.TESTS.find(x=>(sum(x.key)||{}).due).href}#kartoti">Šiandien pakartok ${n} ${n===1?"užduotį":"užduotis"}, kuriose anksčiau suklydai →</a>`:""}
 function list(){const mode=ls.get(U.NS+"-home-sort")||"date";document.querySelectorAll("[data-sort]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sort===mode));
   let L=U.TESTS.slice();if(mode==="subj")L.sort((a,b)=>a.t.localeCompare(b.t,"lt"));else L.sort((a,b)=>{const pa=!!a.d&&U.daysTo(a.d2||a.d)<0,pb=!!b.d&&U.daysTo(b.d2||b.d)<0;if(pa!==pb)return pa?1:-1;if(!a.d)return 1;if(!b.d)return-1;return a.d<b.d?-1:1});
-  document.getElementById("list").innerHTML=L.map(card).join("")}
+  const isPast=x=>!!x.d&&U.daysTo(x.d2||x.d)<0,act=L.filter(x=>!isPast(x)),done=L.filter(isPast);
+  document.getElementById("list").innerHTML=act.map(card).join("")+(done.length?`<h2 class="donehd">Baigtos temos</h2><p class="tip">Kontrolinis jau parašytas, bet užduotys lieka. Prieš pusmečio pabaigą verta jas pakartoti: ištaisyti klaidas ir parašyti trumpą bandomąjį kontrolinį.</p>${done.map(x=>`<div class="donecard">${card(x)}<div class="rv"><a class="btn ghost sm" href="${x.href}#kartoti">Kartoti klaidas</a><a class="btn ghost sm" href="${x.href}#kontrolinis">Bandomasis kontrolinis</a></div></div>`).join("")}`:"")}
 if(U.TESTS.length<2)document.querySelector(".seg2").hidden=true;
 document.querySelectorAll("[data-sort]").forEach(b=>b.onclick=()=>{ls.set(U.NS+"-home-sort",b.dataset.sort);list()});
 function profs(){const P=U.profiles(),cur=U.prof();const el=document.getElementById("profs");
