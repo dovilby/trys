@@ -436,7 +436,7 @@ function render(){let [h,anc]=location.hash.slice(1).split("~");const V=views();
   U.fitEq(app);
   if(h==="kontrolinis"&&S.kt&&S.kt.items&&!S.kt.done)TIMER=setInterval(()=>{const el=document.getElementById("ktt");if(el)el.textContent=mmss(Math.round((Date.now()-S.kt.t0)/1e3))},1000);
   const r=summary();ls.set(SK,JSON.stringify(r));
-  document.getElementById("gm").style.width=(r.n?r.done/r.n*100:0)+"%";document.getElementById("gt").textContent=`Atlikta ${r.done} iš ${r.n} · ant lapo ${r.paper} iš ${r.paperN}${r.due?` · šiandien kartoti ${r.due}`:""}`;
+  document.getElementById("gm").style.width=(r.n?r.done/r.n*100:0)+"%";document.getElementById("gt").textContent=`Atlikta ${r.done} iš ${r.n} · popieriaus užduotys ${r.paper} iš ${r.paperN}${r.due?` · šiandien kartoti ${r.due}`:""}`;
   nav.querySelector("[aria-current]")?.scrollIntoView({inline:"center",block:"nearest"});
   newBadges();
   if(anc){const el=document.getElementById(anc);if(el){el.scrollIntoView({block:"start"});el.classList.add("flash")}}}

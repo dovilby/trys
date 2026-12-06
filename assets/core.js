@@ -50,29 +50,32 @@ function ansText(t,seed){const k=kind(t);
   if(k==="open")return"Pavyzdys: "+t.m;return""}
 
 /* Spausdinamas lapas */
-function qPrint(t,seed){const k=kind(t),L="ABCDEFGH";let q=fmt(esc(k==="mp"?(t.q||"").replace(/Paliesk žemėlapyje/,"Rask žemėlapyje").replace(/Paliesk /,"Rask žemėlapyje "):(t.q||"")));let s=t.s?fmt(esc(t.s)).replace("_",'<span class="pl">______</span>'):"";let b="";
-  if(k==="ch"){const O=t.o.length>=4&&!(t.fig&&t.fig.map)?shuf(t.o,seed).map(x=>x[0]):t.o;if(t.s)q=(t.q?q+"<br>":"")+s;b=`<div class="po">${O.map((o,i)=>`<span>○ ${L[i]}) ${fmt(esc(o))}</span>`).join("")}</div>`}
+function qPrint(t,seed,o){o=o||{};const k=kind(t),L="ABCDEFGHIJKLMNOP";let q=fmt(esc(k==="mp"?(t.q||"").replace(/Paliesk žemėlapyje/,"Rask žemėlapyje").replace(/Paliesk /,"Rask žemėlapyje "):(t.q||"")));let s=t.s?fmt(esc(t.s)).replace(/_+/,'<span class="pl pshort"></span>'):"";let b="";
+  const work=`<div class="pwork">Sprendimas:</div>`;
+  if(k==="ch"){const O=t.o.length>=4&&!(t.fig&&t.fig.map)?shuf(t.o,seed).map(x=>x[0]):t.o;if(t.s)q=(t.q?q+"<br>":"")+s;const lg=O.some(x=>plain(x).length>28);b=`<div class="po ${lg?"pocol":""}">${O.map((x,i)=>`<span>○ ${L[i]}) ${fmt(esc(x))}</span>`).join("")}</div>`}
   else if(k==="tf")b=`<div class="po"><span>○ Taip</span><span>○ Ne</span></div>`;
-  else if(k==="mp")b=`${figHtml({map:t.map})}<div>Įrašyk taško numerį: <span class="pl">______</span></div>`;
-  else if(k==="in")b=`<div class="pl wide"></div>`;
-  else if(k==="fr")b=`<div class="pfr">Atsakymas: <span class="pbox"></span> <span class="pfrac"><span class="pbox"></span><span class="pbox"></span></span></div>`;
+  else if(k==="mp")b=`${o.nomap?`<div class="pi">(Žemėlapis – prie ankstesnės užduoties.)</div>`:figHtml({map:t.map})}<div>Įrašyk taško numerį: <span class="pl">______</span></div>`;
+  else if(k==="in"){if(/_{2,}/.test(q)){q=q.replace(/_{2,}/,'<span class="pl pin"></span>');b=t.work?work:""}else if(/→\s*$/.test(q)){q+=' <span class="pl pin"></span>';b=""}else b=(t.work?work+`<div>Atsakymas: <span class="pl pin"></span></div>`:`<div class="pl wide"></div>`)}
+  else if(k==="fr")b=`${work}<div class="pfr">Atsakymas: <span class="pbox"></span> <span class="pfrac"><span class="pbox"></span><span class="pbar"></span><span class="pbox"></span></span>${t.u?` ${esc(t.u)}`:""} <small class="phint">(jei sveikosios dalies nėra – kairįjį langelį palik tuščią)</small></div>`;
   else if(k==="match"){const R=shuf(t.p.map(x=>x[1]),seed);b=`<table class="pt"><tr><td>${t.p.map((p,i)=>`${i+1}. ${fmt(esc(p[0]))}`).join("<br>")}</td><td>${R.map(([r],i)=>`${L[i]}) ${fmt(esc(r))}`).join("<br>")}</td></tr></table><div>Atsakymas: ${t.p.map((_,i)=>`${i+1}–___`).join("  ")}</div>`}
-  else if(k==="order"){const C=shuf(t.items,seed);b=`<div>${C.map(([c],i)=>`${L[i]}) ${fmt(esc(c))}`).join("<br>")}</div><div>Tvarka: ${t.items.map(()=>"___").join(" → ")}</div>`}
-  else if(k==="sort")b=`<div>Surašyk į lentelę: <b>${t.items.map(x=>fmt(esc(x[0]))).join(", ")}</b></div><table class="pt grid"><tr>${t.g.map(g=>`<th>${esc(g)}</th>`).join("")}</tr><tr>${t.g.map(()=>"<td>&nbsp;<br>&nbsp;<br>&nbsp;</td>").join("")}</tr></table>`;
+  else if(k==="order"){const C=shuf(t.items,seed);b=`<div>${C.map(([c],i)=>`${L[i]}) ${fmt(esc(c))}`).join("<br>")}</div><div>Tvarka (įrašyk raides): ${t.items.map(()=>"____").join(" → ")}</div>`}
+  else if(k==="sort"){const cnt=t.g.map((_,gi)=>t.items.filter(x=>x[1]===gi).length),rows=Math.max(3,Math.max(...cnt)+1);b=`<div>${t.items.map((x,i)=>`<span class="psi">${L[i]}) ${fmt(esc(x[0]))}</span>`).join(" ")}</div><div>Įrašyk <b>raides</b> į tinkamą lentelės stulpelį:</div><table class="pt pgrid psort" style="width:100%;table-layout:fixed"><colgroup>${t.g.map(()=>`<col style="width:${(100/t.g.length).toFixed(2)}%">`).join("")}</colgroup><tr>${t.g.map(g=>`<th>${esc(g)}</th>`).join("")}</tr>${Array(rows).fill(`<tr>${t.g.map(()=>"<td>&nbsp;</td>").join("")}</tr>`).join("")}</table>`}
   else if(k==="tap")b=`<div class="pq">${esc(t.t.join(" "))}</div><div>Pabrauk klaidą ir parašyk teisingai: <span class="pl">______________</span></div>`;
-  else if(k==="line"){const C=shuf(t.items,seed);b=`<div>${C.map(([c],i)=>`${L[i]}) ${esc(c[0])}`).join("<br>")}</div><div>Prie metų įrašyk raidę: ${t.items.map(x=>`${esc(x[1])} – ___`).join(";  ")}</div>`}
-  else if(k==="open")b=`<div class="pl wide"></div><div class="pl wide"></div><div class="pl wide"></div>`;
+  else if(k==="line"){const C=shuf(t.items,seed);b=`<div>${C.map(([c],i)=>`${L[i]}) ${esc(c[0])}`).join("<br>")}</div><div class="pline">Prie metų įrašyk raidę: ${t.items.map(x=>`<span class="nowrap">${esc(x[1])} – ____</span>`).join(";  ")}</div>`}
+  else if(k==="open"){const m=/(\d+)\s*(–\s*\d+\s*)?sakin/.exec(t.q||""),n=m?Math.max(3,+m[1]+1):4;b=Array(n).fill(`<div class="pl wide"></div>`).join("")}
   const fig=t.fig&&!(t.fig.map&&t.fig.map.endsWith("_n"))?figHtml(t.fig):"";
   return`<div class="pqn">${q}</div>${fig}${b}`}
 function testTasks(D,seed){const st=String(seed),v2=/-2$/.test(st),base=v2?parseInt(st,10):seed,items=pickTest(D,base);if(!v2)return items.map(([ti,qi])=>D.topics[ti].q[qi]);
   const used=new Set(items.map(([ti,qi])=>ti+":"+qi)),sig=q=>JSON.stringify(q),seen=new Set(items.map(([ti,qi])=>sig(D.topics[ti].q[qi])));
   const spare=D.topics.map((t,ti)=>shuf(t.q.map((q,qi)=>[ti,qi]).filter(([,qi])=>!used.has(ti+":"+qi)&&TEST_K.includes(kind(t.q[qi]))),base+"-v2-"+ti).map(x=>x[0]));
-  return items.map(([ti,qi])=>{const q=D.topics[ti].q[qi];let c=q.alt&&TEST_K.includes(kind(q.alt))&&!seen.has(sig(q.alt))?q.alt:null;
-    const sp=spare[ti];while(!c&&sp.length){const [a,b]=sp.shift(),x=D.topics[a].q[b];if(!seen.has(sig(x)))c=x}
+  return items.map(([ti,qi])=>{const q=D.topics[ti].q[qi],kq=kind(q);let c=q.alt&&kind(q.alt)===kq&&!seen.has(sig(q.alt))?q.alt:null;
+    const sp=spare[ti];if(!c){const ix=sp.findIndex(([a,b])=>kind(D.topics[a].q[b])===kq&&!seen.has(sig(D.topics[a].q[b])));if(ix>=0){const [a,b]=sp.splice(ix,1)[0];c=D.topics[a].q[b]}}
+    if(!c&&q.alt&&TEST_K.includes(kind(q.alt))&&!seen.has(sig(q.alt)))c=q.alt;
+    while(!c&&sp.length){const [a,b]=sp.shift(),x=D.topics[a].q[b];if(!seen.has(sig(x)))c=x}
     for(let k=0;!c&&k<spare.length;k++){const s2=spare[k];while(!c&&s2.length){const [a,b]=s2.shift(),x=D.topics[a].q[b];if(!seen.has(sig(x)))c=x}}
     c=c||q;seen.add(sig(c));return c})}
 function printSheet(D,seed,withAns){const tasks=testTasks(D,seed);
-  const head=`<div class="ph"><b>${esc(D.title)}</b><span>Variantas Nr. ${seed}</span></div><div class="pn">Vardas: ____________________ &nbsp; Data: ____________ &nbsp; Taškai: ____ iš ${tasks.length}</div><p class="pi">Atsakymus rašyk tik šiame lape. Pasirinkimą pažymėk ○ → ●. Laikas – ${KT_MIN} min.</p>`;
+  const head=`<div class="ph"><b>${esc(D.title)}</b><span>Variantas Nr. ${seed}</span></div><div class="pn">Vardas: ____________________ &nbsp; Data: ____________ &nbsp; Taškai: ____ iš ${tasks.length}</div><p class="pi">Užduočių: <b>${tasks.length}</b>. ${D.grade==="3"?"Nuspalvink teisingo atsakymo skritulėlį ○.":"Pasirinkimą pažymėk: ○ → ●."} Atsakymus rašyk šiame lape. Laikas – ${KT_MIN} min. Pabaigoje patikrink, ar atlikai visas užduotis – ir kitoje lapo pusėje.</p>`;
   const body=`<ol class="plist">${tasks.map((t,i)=>`<li>${qPrint(t,"kt"+seed+"-"+i)}</li>`).join("")}</ol>`;
   const ans=withAns?`<div class="pbreak"></div><div class="ph"><b>Atsakymai tėvams – ${esc(D.title)}</b><span>Variantas Nr. ${seed}</span></div><ol class="plist akey">${tasks.map((t,i)=>`<li>${fmt(esc(ansText(t,"kt"+seed+"-"+i)))}</li>`).join("")}</ol><p>${D.levels?"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (surūšiuok, sujunk, sudėliok) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Pradinėse klasėse pažymiai nerašomi – rezultatą galima išreikšti procentais: surinkti taškai : užduočių skaičius × 100 %.":"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (surūšiuok, sujunk, sudėliok, laiko juosta) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Įvertinimas = surinkti taškai : užduočių skaičius × 10, suapvalinta. Pvz., 17,4 iš 20 → 8,7 → 9."}</p>`:"";
   return`<div class="sheet">${head}${body}</div>${ans?`<div class="sheet">${ans}</div>`:""}`}
@@ -133,9 +136,9 @@ function importData(txt){const j=JSON.parse(txt);if(!j||j.site!==NS||!j.data)thr
 
 /* Atsisiunčiami dokumentai: atmintinė, užduočių lapas, kontrolinis, atsakymai */
 function docHead(D,sub){return`<div class="ph"><b>${esc(D.title)}</b><span>${esc(sub)}</span></div>`}
-function docSantrauka(D){const L=D.sum||D.memo;return`<div class="sheet doc sum1">${docHead(D,"Prieš kontrolinį: svarbiausia viename lape")}<div class="sumcols">${L.map(m=>`<section class="dm"><h3>${fmt(esc(m.h))}</h3>${m.tb?`<table class="pt grid">${m.tb.map((r,ri)=>`<tr>${r.map(c=>ri===0&&m.th?`<th>${fmt(c)}</th>`:`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</table>`:""}${m.li?`<ul>${m.li.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul>`:""}</section>`).join("")}</div><p class="sumtip">Perskaityk vakare prieš kontrolinį ir dar kartą ryte. Ko nesupranti – paklausk tėvų arba pasižiūrėk atmintinėje.</p></div>`}
-function docAtmintine(D){return`<div class="sheet doc">${docHead(D,"Atmintinė")}${D.memo.map(m=>`<section class="dm"><h3>${fmt(esc(m.h))}</h3>${m.tb?`<table class="pt grid">${m.tb.map((r,ri)=>`<tr>${r.map(c=>ri===0&&m.th?`<th>${fmt(c)}</th>`:`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</table>`:""}${m.li?`<ul>${m.li.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul>`:""}${m.fig?figHtml(m.fig):""}</section>`).join("")}</div>`}
-function docUzduotys(D){let n=0;return`<div class="sheet doc">${docHead(D,"Užduočių lapas")}<div class="pn">Vardas: ____________________ &nbsp; Data: ____________</div>${D.topics.map(t=>`<h3>${esc(t.n)}</h3><ol class="plist" start="${n+1}">${t.q.map((q,i)=>{n++;return`<li>${qPrint(q,"ws-"+t.id+"-"+i)}</li>`}).join("")}</ol>`).join("")}
+function docSantrauka(D){const L=D.sum||D.memo;return`<div class="sheet doc sum1">${docHead(D,"Prieš kontrolinį: svarbiausia viename lape")}<div class="sumcols">${L.map(m=>`<section class="dm"><h3>${fmt(esc(m.h))}</h3>${m.tb?`<table class="pt pgrid">${m.tb.map((r,ri)=>`<tr>${r.map(c=>ri===0&&m.th?`<th>${fmt(c)}</th>`:`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</table>`:""}${m.li?`<ul>${m.li.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul>`:""}</section>`).join("")}</div><p class="sumtip">Perskaityk vakare prieš kontrolinį ir dar kartą ryte. Ko nesupranti – paklausk tėvų arba pasižiūrėk atmintinėje.</p></div>`}
+function docAtmintine(D){return`<div class="sheet doc">${docHead(D,"Atmintinė")}${D.memo.map(m=>`<section class="dm"><h3>${fmt(esc(m.h))}</h3>${m.tb?`<table class="pt pgrid">${m.tb.map((r,ri)=>`<tr>${r.map(c=>ri===0&&m.th?`<th>${fmt(c)}</th>`:`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</table>`:""}${m.li?`<ul>${m.li.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul>`:""}${m.fig?figHtml(m.fig):""}</section>`).join("")}</div>`}
+function docUzduotys(D){let n=0;return`<div class="sheet doc">${docHead(D,"Užduočių lapas")}<div class="pn">Vardas: ____________________ &nbsp; Data: ____________</div>${D.topics.map(t=>`<h3>${esc(t.n)}</h3><ol class="plist" start="${n+1}">${(()=>{let pm=null;return t.q.map((q,i)=>{n++;const km=kind(q)==="mp"?q.map:null,nm=km&&km===pm;pm=km;return`<li>${qPrint(q,"ws-"+t.id+"-"+i,{nomap:nm})}</li>`}).join("")})()}</ol>`).join("")}
   ${D.paper&&D.paper.length?`<h3>Užduotys ant atskiro lapo</h3><ol class="plist">${D.paper.map(x=>`<li><b>${fmt(esc(x.t))}${/[.?!]$/.test(x.t)?"":"."}</b> ${fmt(x.d)}</li>`).join("")}</ol>`:""}</div>`}
 function docKontrolinis(D,seed){return printSheet(D,seed,false)}
 function docAtsakymai(D,seed,paperAns){let n=0;
@@ -145,7 +148,7 @@ function docAtsakymai(D,seed,paperAns){let n=0;
   <p>${D.levels?"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (surūšiuok, sujunk, sudėliok) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Pradinėse klasėse pažymiai nerašomi – rezultatą galima išreikšti procentais: surinkti taškai : užduočių skaičius × 100 %.":"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (surūšiuok, sujunk, sudėliok, laiko juosta) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Įvertinimas = surinkti taškai : užduočių skaičius × 10, suapvalinta. Pvz., 17,4 iš 20 → 8,7 → 9."}</p></div>`}
 
 const LVN=["dar nenustatytas (per mažai atsakymų)","patenkinamas dar nepasiektas","patenkinamas","pagrindinis","aukštesnysis"];
-const BUILD={v:"31",d:"2026-12-06 20:32"};
+const BUILD={v:"33",d:"2026-12-06 21:16"};
 /* Versija ir atnaujinimo laikas puslapio apačioje: taip matyti, ar telefonas jau gavo naujausią versiją. */
 function verBar(){if(document.getElementById("verbar"))return;const d=document.createElement("div");d.id="verbar";d.className="verbar";
   d.innerHTML=`Versija ${BUILD.v} · atnaujinta ${BUILD.d} <button type="button" id="verup">Atnaujinti dabar</button>`;document.body.appendChild(d);
