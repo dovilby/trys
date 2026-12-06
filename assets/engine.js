@@ -5,6 +5,8 @@ if(D.maps)window.MAPS=Object.assign(window.MAPS||{},D.maps);
 const NS=U.NS,PX=U.px(),K=NS+"-"+PX+D.key,GR=D.grade||"5",NK=NS+"-notes-"+PX+GR,SK=NS+"-sum-"+PX+D.key;
 let S=null;try{S=JSON.parse(ls.get(K))}catch(e){}
 S=S||{};for(const k of["a","f","o","t","p","w","rv","log","c","mo","fc"])S[k]=S[k]||{};
+/* Pasikeitus užduočių sąrašui, pradėti bandomasis kontrolinis, „Ką jau moku?“ ir mišrus testas pradedami iš naujo (pažanga ir pažymiai lieka). */
+if(D.kv&&S.kv!==D.kv){if(S.kv!==undefined||S.kt||S.dg||S.mix){if(S.kt)S.kt={hist:S.kt.hist||[]};S.dg=null;S.mix=null;Object.keys(S.a).forEach(k=>{if(/^(kt|dg|mix)-/.test(k))delete S.a[k]})}S.kv=D.kv}
 let NOTES=ls.get(NK)||"",ONLYWRONG=false,TIMER=null,LASTKEY=null;
 const save=()=>ls.set(K,JSON.stringify(S));
 const F=s=>fmt(esc(s));
@@ -33,8 +35,8 @@ document.getElementById("sndb").addEventListener("click",e=>{try{localStorage.se
 
 Object.keys(S.a).forEach(k=>{if(k.startsWith("rv-")&&S.a[k].day!==today())delete S.a[k]});
 
-const topicKeys=t=>t.q.map((_,i)=>t.id+"-"+i);
-const hardKeys=t=>(t.h||[]).map((_,i)=>t.id+"-h"+i);
+const topicKeys=t=>t.q.map((q,i)=>t.id+"-"+(q.kid??i));
+const hardKeys=t=>(t.h||[]).map((q,i)=>t.id+"-h"+(q.kid??i));
 const LVN=["","Slenkstinis","Patenkinamas","Pagrindinis","Aukštesnysis"];
 const lvOf=(t,hard)=>hard?4:(t.lv||(kind(t)==="open"?4:["ch","tf","match","mp"].includes(kind(t))?2:3));
 function lvCalc(items){const r={2:{n:0,a:0,k:0},3:{n:0,a:0,k:0},4:{n:0,a:0,k:0}};items.forEach(x=>{const o=r[x.l];o.n++;if(x.ok!==undefined){o.a++;o.k+=x.ok===true?1:x.ok===false?0:+x.ok}});
@@ -55,7 +57,7 @@ function partOf(t,v){if(!v)return 0;if(v.ok)return 1;const k=kind(t),pk=v.v||{};
   return 0}
 const ktTask=j=>{const[ti,qi]=S.kt.items[j];return D.topics[ti].q[qi]};
 const ktPts=()=>ktKeys().reduce((a,k,j)=>a+partOf(ktTask(j),S.a[k]),0);
-const keyTI=key=>{const m=key.match(/^(?:rv-)?(.+?)-(h?)(\d+)$/);if(!m)return null;const ti=D.topics.findIndex(x=>x.id===m[1]);if(ti<0)return null;return[ti,m[2]?"h":"q",+m[3]]};
+const keyTI=key=>{const m=key.match(/^(?:rv-)?(.+?)-(h?)(\d+r?)$/);if(!m)return null;const ti=D.topics.findIndex(x=>x.id===m[1]);if(ti<0)return null;const part=m[2]?"h":"q",L=D.topics[ti][part]||[],qi=L.findIndex((q,i)=>String(q.kid??i)===m[3]);return qi<0?null:[ti,part,qi]};
 const keyTask=key=>{const r=keyTI(key);if(!r)return null;return D.topics[r[0]][r[1]][r[2]]};
 
 function setA(key,v,kd){
@@ -139,11 +141,11 @@ function body(t,key,o){
     if(show){const bad=t.items.filter(([,g],j)=>pk[j]!==g);if(bad.length)part=`Teisingai ${t.items.length-bad.length} iš ${t.items.length}. Suklydai: ${bad.map(x=>U.plain(x[0])).join(", ")}.`}
     if(!done)b+=`<div class="opts"><button class="btn sm" data-act="sc">${ex?"Atsakyti":"Tikrinti"}</button></div>`;
   }else if(k==="mp"){
-    p=F(t.q);const M=window.MAPS||{};let svg=show?(M[t.map+"_nn"]||M[t.map]||""):(M[t.map]||"");
+    p=F(t.q);const M=window.MAPS||{};const names=show&&(ok||!t.alt||!!S.a[key+"-alt"]);let svg=names?(M[t.map+"_nn"]||M[t.map]||""):(M[t.map]||"");
     if(!done)svg=svg.replace(/<g class="mk" data-v="(\d+)">/g,(m,v)=>`<g class="mk tap" data-act="mp" data-v="${v}" role="button" tabindex="0" aria-label="Taškas ${v}">`);
     else svg=svg.replace(/<g class="mk" data-v="(\d+)">/g,(m,v)=>`<g class="mk ${show&&v===t.a?"right":""} ${show&&v===String(st.v)&&!ok?"wrong":""} ${!show&&v===String(st.v)?"sel":""}" data-v="${v}">`);
     b=`${done?"":`<p class="tip">Paliesk raudoną tašką žemėlapyje.</p>`}<div class="fig fmap mpmap">${svg}<small class="mapnote">Schema: dabartinės jūrų pakrantės, valstybių sienos nepažymėtos.</small></div>`;
-    if(show)fb=ok?"":`Tu palietei ${esc(String(st.v))}, o teisingai – ${esc(t.a)}. Žemėlapyje dabar matyti pavadinimai.`;
+    if(show)fb=ok?"":`Tu palietei ${esc(String(st.v))}, o teisingai – ${esc(t.a)}.${names?" Žemėlapyje dabar matyti pavadinimai.":" Pavadinimus pamatysi, kai atliksi panašią užduotį."}`;
   }else if(k==="tap"){
     p=F(t.q);
     b=`<div class="toks">${t.t.map((w,j)=>`<button class="tok ${show&&j===t.a?"right":""} ${show&&j===st.v&&!ok?"wrong":""} ${ex&&done&&j===st.v?"sel":""}" data-act="tp" data-v="${j}" ${done?"disabled":""}>${esc(w)}</button>`).join(" ")}</div>`;

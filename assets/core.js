@@ -101,7 +101,7 @@ function qrSvg(text,cell){try{const q=qrcode(0,"M");q.addData(text);q.make();ret
 function siteUrl(){return SITE.url||location.origin+"/"}
 
 /* Klaidų lapas: panašios užduotys toms, kuriose suklysta iš pirmo karto */
-function mistakesGroups(D,S,only){const out=[];D.topics.forEach((t,ti)=>{if(only&&t.id!==only)return;const L=[];t.q.forEach((q,qi)=>{if(S&&S.f&&S.f[t.id+"-"+qi]===false)L.push(q.alt&&TEST_K.includes(kind(q.alt))?q.alt:q)});if(L.length)out.push({t,L})});return out}
+function mistakesGroups(D,S,only){const out=[];D.topics.forEach((t,ti)=>{if(only&&t.id!==only)return;const L=[];t.q.forEach((q,qi)=>{if(S&&S.f&&S.f[t.id+"-"+(q.kid??qi)]===false)L.push(q.alt&&TEST_K.includes(kind(q.alt))?q.alt:q)});if(L.length)out.push({t,L})});return out}
 function mistakesTasks(D,S,only){return mistakesGroups(D,S,only).flatMap(g=>g.L)}
 function mistakesSheet(D,S,withAns,who,only){const G=mistakesGroups(D,S,only);if(!G.length)return"";let n=0;
   const head=`<div class="ph"><b>Mano klaidų lapas – ${esc(D.title)}</b><span>${new Date().toLocaleDateString("lt-LT")}</span></div><div class="pn">Vardas: ____________________</div><p class="pi">Čia – <b>panašios</b> užduotys toms, kuriose suklydai iš pirmo karto. ${G.some(g=>g.t.r&&g.t.r.length)?"Pirmiausia perskaityk „Prisimink“, tada spręsk ant šio lapo.":"Spręsk ant šio lapo, o jei abejoji – pasižiūrėk į atmintinę."} ${who?esc(who):""}</p>`;
