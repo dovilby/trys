@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#5b2a86">
 <meta name="robots" content="noindex">
 <title>Tėvams – 3 klasė</title>
-<link rel="stylesheet" href="assets/engine.css?v=28">
+<link rel="stylesheet" href="assets/engine.css?v=29">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/favicon-32.png">
 <style>
@@ -38,13 +38,13 @@ main{max-width:920px;margin:0 auto;padding:12px max(5vw,16px) 40px}
 <div id="inapp"></div>
 <header class="top"><a href="./">← Visi dalykai</a><h1>Tėvams</h1><p>Ataskaitos, spausdinimas ir atsakymai. Vaikams šios dalies nereikia.</p></header>
 <main id="app"></main>
-<script src="assets/site.js?v=28"></script>
+<script src="assets/site.js?v=29"></script>
 <script src="assets/qrcode.js"></script>
-<script src="assets/core.js?v=28"></script>
-<script src="3-klase/data/matematika.js"></script>
-<script src="3-klase/data/matematika-ats.js"></script>
-<script src="3-klase/data/lietuviu.js"></script>
-<script src="3-klase/data/lietuviu-ats.js"></script>
+<script src="assets/core.js?v=29"></script>
+<script src="3-klase/data/matematika.js?v=29"></script>
+<script src="3-klase/data/matematika-ats.js?v=29"></script>
+<script src="3-klase/data/lietuviu.js?v=29"></script>
+<script src="3-klase/data/lietuviu-ats.js?v=29"></script>
 <script>
 {
 const U=UZD,{ls,esc,fmt,NS}=U,app=document.getElementById("app");
@@ -133,9 +133,9 @@ function main(){if(fromLink())return;if(!open)return gate();const P=U.profiles()
   </section>
 
   <section class="sec"><h2>Atsisiųsti ir spausdinti</h2>
-   <p>Kiekvienam dalykui: atmintinė, užduočių lapas, kontrolinis ir jų atsakymai (PDF arba Word).</p>
+   <p>Kiekvienam dalykui: atmintinė, užduočių lapas, du kontrolinio variantai ir atsakymai (PDF arba Word). Jei vaikas 1 variantą jau išsprendė, duokite 2 variantą – jame tos pačios temos, bet kiti klausimai.</p>
    ${U.TESTS.map(x=>{const D=SUBJ(x.key);if(!D||!D.dl)return"";const A=f=>`<a class="btn ghost sm" href="atsisiusti/${D.dl}-${f}.pdf" download>PDF</a><a class="btn ghost sm" href="atsisiusti/${D.dl}-${f}.docx" download>Word</a>`;
-     return`<div class="prt"><b>${esc(D.title)}</b><span>Santrauka (1 lapas)</span>${A("santrauka")}<span>Atmintinė</span>${A("atmintine")}<span>Užduotys</span>${A("uzduotys")}<span>Kontrolinis</span>${A("kontrolinis")}<span><b>Atsakymai</b></span>${A("atsakymai")}</div>`}).join("")}
+     return`<div class="prt"><b>${esc(D.title)}</b><span>Santrauka (1 lapas)</span>${A("santrauka")}<span>Atmintinė</span>${A("atmintine")}<span>Užduotys</span>${A("uzduotys")}<span>Kontrolinis, 1 var.</span>${A("kontrolinis")}<span>Kontrolinis, 2 var.</span>${A("kontrolinis-2")}<span><b>Atsakymai</b></span>${A("atsakymai")}</div>`}).join("")}
    <h3>Naujas kontrolinio variantas</h3>
    <p>Kiekvieną kartą sukuriamas naujas variantas iš 20 klausimų (laikas – ${U.KT_MIN} min.). Jei vaikas kontrolinį atsispausdino pats, atsakymus rasite pagal <b>varianto numerį</b> lapo viršuje.</p>
    ${U.TESTS.map(x=>{const D=SUBJ(x.key);return D?`<div class="prt"><b>${esc(D.title)}</b><button class="btn sm" data-pr="${x.key}" data-a="0">Vaikui</button><button class="btn ghost sm" data-pr="${x.key}" data-a="1">Su atsakymais</button><input class="vin" inputmode="numeric" maxlength="4" data-v="${x.key}" aria-label="Varianto numeris" placeholder="Nr."><button class="btn ghost sm" data-va="${x.key}">Atsakymai pagal Nr.</button>${U.mistakesTasks(D,U.J(K(pref(who)+x.key),null)).length?`<button class="btn ghost sm" data-kl="${x.key}">Klaidų lapas su atsakymais</button>`:""}</div>`:""}).join("")}
