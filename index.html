@@ -8,7 +8,7 @@
 <meta name="description" content="Užduotys 3 klasei: matematika ir lietuvių kalba.">
 <meta name="robots" content="noindex, nofollow">
 <title>3 klasė – pasiruošimas kontroliniams</title>
-<link rel="stylesheet" href="assets/engine.css?v=36">
+<link rel="stylesheet" href="assets/engine.css?v=37">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="icon" href="assets/favicon-32.png">
@@ -95,8 +95,8 @@ footer a{color:var(--acc);font-weight:700}
 </div>
 </main>
 <footer><b>Svetainė skirta tik vienos klasės mokiniams – prašome nuorodos neplatinti kitiems.</b><br>Nemokama mokymosi svetainė 3 klasės mokiniams. Užduotys parengtos pagal mokyklinius vadovėlius. <a href="privatumas.html">Privatumo politika</a></footer>
-<script src="assets/site.js?v=36"></script>
-<script src="assets/core.js?v=36"></script>
+<script src="assets/site.js?v=37"></script>
+<script src="assets/core.js?v=37"></script>
 <script>
 {
 const U=UZD,{ls,esc}=U;
@@ -107,12 +107,12 @@ function card(x){const r=sum(x.key),past=x.done||(x.d&&U.daysTo(x.d2||x.d)<0);co
   return`<a class="subj ${past?"past":""}" href="${x.href}"><span class="d">${d?`<big>${d.getDate()}</big>${U.MON[d.getMonth()].slice(0,3)}.`:x.check||x.done?"✓":"data<br>?"}</span><div style="flex:1;min-width:0"><b>${esc(x.t)}</b><span class="t">${esc(x.topic)}</span><span class="t">${x.d?esc(U.testDate(x))+" · <b>"+esc(U.left(x))+"</b>":x.done?"Kontrolinis jau įvyko – kartok ir taisyk klaidas":x.check?"Pasitikrinimui":"Kontrolinio data dar nežinoma"}</span>${r?`<div class="bar"><i style="width:${r.n?r.done/r.n*100:0}%"></i></div>`:""}</div>${r&&r.done?`<span class="g">${r.lvl?`<b style="font-size:12px;line-height:1.2;display:block;max-width:84px">${esc(/^Dar/.test(r.lvl)?"Lygis dar nenustatytas":r.lvl)}</b>`:`<b>${r.g1}/10</b>`}<br>${r.done}/${r.n}${r.badges&&r.badges.length?`<br><span class="bdc" title="Ženkliukai">🏅 ${r.badges.length}</span>`:""}</span>`:""}</a>`}
 function hero(){const up=U.TESTS.filter(x=>x.d&&U.daysTo(x.d2||x.d)>=0).sort((a,b)=>a.d<b.d?-1:1)[0];const el=document.getElementById("hero");
   if(!up){el.innerHTML="";return}const r=sum(up.key),L=U.daysTo(up.d);
-  el.innerHTML=`<div class="hero"><span class="lbl">Artimiausias kontrolinis</span><h2>${esc(up.t)}</h2><div class="when">${esc(U.testDate(up))} <span class="soon">${esc(U.left(up))}</span></div><div class="tip">${esc(up.topic)}</div>${r?`<div class="bar big"><i style="width:${r.n?r.done/r.n*100:0}%"></i></div><div class="tip">Atlikta ${r.done} iš ${r.n}${r.done?` · ${r.lvl?esc(r.lvl):"įvertinimas "+r.g1+"/10"}`:""}</div>`:""}<div class="row"><a class="btn" href="${up.href}">${r&&r.done?"Tęsti":"Pradėti mokytis"}</a><a class="btn ghost" href="${up.href}#kontrolinis">Bandomasis kontrolinis</a><a class="btn ghost" href="${up.href}#dienos">Dienos 5 klausimai</a></div></div>`}
+  el.innerHTML=`<div class="hero"><span class="lbl">Artimiausias kontrolinis</span><h2>${esc(up.t)}</h2><div class="when">${esc(U.testDate(up))} <span class="soon">${esc(U.left(up))}</span></div><div class="tip">${esc(up.topic)}</div>${r?`<div class="bar big"><i style="width:${r.n?r.done/r.n*100:0}%"></i></div><div class="tip">Atlikta ${r.done} iš ${r.n}${r.done?` · ${r.lvl?esc(r.lvl):"įvertinimas "+r.g1+"/10"}`:""}</div>`:""}<div class="row"><a class="btn" href="${up.href}">${r&&r.done?"Tęsti":"Pradėti mokytis"}</a><a class="btn ghost" href="${up.href}#kontrolinis">Bandomasis kontrolinis</a></div></div>`}
 function due(){const n=U.TESTS.map(x=>sum(x.key)).filter(Boolean).reduce((s,r)=>s+(r.due||0),0);document.getElementById("due").innerHTML=n?`<a class="due-all" href="${U.TESTS.find(x=>(sum(x.key)||{}).due).href}#kartoti">Šiandien pakartok ${n} ${n===1?"užduotį":"užduotis"}, kuriose anksčiau suklydai →</a>`:""}
 function list(){const mode=ls.get(U.NS+"-home-sort")||"date";document.querySelectorAll("[data-sort]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sort===mode));
   let L=U.TESTS.slice();if(mode==="subj")L.sort((a,b)=>a.t.localeCompare(b.t,"lt"));else L.sort((a,b)=>{const pa=!!a.done||(!!a.d&&U.daysTo(a.d2||a.d)<0),pb=!!b.done||(!!b.d&&U.daysTo(b.d2||b.d)<0);if(pa!==pb)return pa?1:-1;if(!a.d)return 1;if(!b.d)return-1;return a.d<b.d?-1:1});
   const isPast=x=>!!x.done||(!!x.d&&U.daysTo(x.d2||x.d)<0),act=L.filter(x=>!isPast(x)),done=L.filter(isPast);
-  document.getElementById("list").innerHTML=act.map(card).join("")+(done.length?`<h2 class="donehd">Baigtos temos</h2><p class="tip">Kontrolinis jau parašytas, bet užduotys lieka. Prieš pusmečio pabaigą verta jas pakartoti: ištaisyti klaidas ir parašyti trumpą bandomąjį kontrolinį.</p>${done.map(x=>`<div class="donecard">${card(x)}<div class="rv"><a class="btn ghost sm" href="${x.href}#dienos">Dienos 5 klausimai</a><a class="btn ghost sm" href="${x.href}#kartoti">Kartoti klaidas</a><a class="btn ghost sm" href="${x.href}#kontrolinis">Bandomasis kontrolinis</a></div></div>`).join("")}`:"")}
+  document.getElementById("list").innerHTML=act.map(card).join("")+(done.length?`<h2 class="donehd">Baigtos temos</h2><p class="tip">Kontrolinis jau parašytas, bet užduotys lieka. Prieš pusmečio pabaigą verta jas pakartoti: ištaisyti klaidas ir parašyti trumpą bandomąjį kontrolinį.</p>${done.map(x=>`<div class="donecard">${card(x)}<div class="rv"><a class="btn ghost sm" href="${x.href}#kartoti">Kartoti klaidas</a><a class="btn ghost sm" href="${x.href}#kontrolinis">Bandomasis kontrolinis</a></div></div>`).join("")}`:"")}
 if(U.TESTS.length<2)document.querySelector(".seg2").hidden=true;
 document.getElementById("sendp").onclick=async()=>{const link=U.reportLink(),h=document.getElementById("sendh"),txt="Mano mokymosi pažanga (tik skaičiai, be vardų). Atidaryk ir paspausk „Išsaugoti“:";
   if(navigator.share){try{await navigator.share({title:"Mokymosi pažanga",text:txt,url:link});return}catch(e){if(e&&e.name==="AbortError")return}}
