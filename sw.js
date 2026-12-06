@@ -1,6 +1,6 @@
 /* Veikimas be interneto. Puslapiai: pirmiausia iš tinklo, kai nėra – iš atminties. */
-const C="trys-v6";
-const PRE=["./", "index.html", "tevams.html", "privatumas.html", "manifest.webmanifest", "assets/site.js?v=6", "assets/core.js?v=6", "assets/engine.js?v=6", "assets/engine.css?v=6", "assets/qrcode.js", "assets/icon-192.png", "assets/favicon-32.png", "assets/fonts/nunito-latin-wght-normal.woff2", "assets/fonts/nunito-latin-ext-wght-normal.woff2", "3-klase/matematika.html"];
+const C="trys-v7";
+const PRE=["./", "index.html", "tevams.html", "privatumas.html", "manifest.webmanifest", "assets/site.js?v=7", "assets/core.js?v=7", "assets/engine.js?v=7", "assets/engine.css?v=7", "assets/qrcode.js", "assets/icon-192.png", "assets/favicon-32.png", "assets/fonts/nunito-latin-wght-normal.woff2", "assets/fonts/nunito-latin-ext-wght-normal.woff2", "3-klase/matematika.html"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(PRE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k.startsWith(C.split("-")[0])).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;
