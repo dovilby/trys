@@ -416,3 +416,5 @@ h2.th .tn{flex:none;width:42px;height:42px;border-radius:50%;background:var(--tc
 .qk{display:inline;line-height:1.9;font-weight:900;color:var(--acc);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .dgsum{display:flex;gap:14px;align-items:center;background:var(--hdl);border-radius:14px;padding:12px 14px;margin:0 0 12px}.dgbig{flex:none;font-size:28px;font-weight:900;color:var(--acc);background:var(--card);border-radius:14px;padding:8px 12px;white-space:nowrap}
 .dgerr{color:var(--no)}
+.verbar{text-align:center;font-size:12px;color:var(--mut,#667);padding:14px 10px 22px;line-height:1.8}.verbar button{font:inherit;font-size:12px;margin-left:6px;padding:3px 10px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+@media print{.verbar{display:none!important}}body.printing .verbar{display:none!important}

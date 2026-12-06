@@ -26,7 +26,7 @@ const who=U.profiles().length?`<a class="who" href="../#vaikai">Mokosi: ${esc(U.
 let AC=null;const SND=()=>{try{return localStorage.getItem("uzd-snd")!=="0"}catch(e){return true}};
 function tone(ok){if(!SND())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t0=AC.currentTime+.02;
   const note=(f,d,len,peak,type,f2)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0+d);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d+len*.9);g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(peak,t0+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+d+len);o.connect(g);g.connect(AC.destination);o.start(t0+d);o.stop(t0+d+len+.05)};
-  if(ok){[[523.25,0,.3,.16],[659.25,.08,.3,.16],[783.99,.16,.35,.17],[1046.5,.25,.55,.2]].forEach(([f,d,l,p])=>{note(f,d,l,p,"sine");note(f*2,d,l*.6,p*.12,"sine")})}
+  if(ok){[[523.25,0],[659.25,.11]].forEach(([f,d])=>note(f,d,.4,.1,"sine"))}
   else{note(233,0,.42,.15,"triangle",150);note(116.5,0,.42,.09,"sine",75)}}catch(e){}}
 const sndLbl=()=>SND()?"🔊 Garsas įjungtas":"🔇 Garsas išjungtas";
 document.getElementById("hd").innerHTML=`<div class="toprow"><a href="../">← Visi dalykai</a><button type="button" class="sndb" id="sndb" aria-pressed="${SND()}">${sndLbl()}</button></div>${who}<h1>${esc(D.title)}</h1><p>${T&&T.done?"Kontrolinis jau įvyko – kartok ir išsitaisyk klaidas":T&&T.check?"Pasitikrinimui":T&&T.d?`Kontrolinis: <b>${esc(U.testDate(T))}</b> · ${esc(U.left(T))}`:esc(D.sub||"")}</p><div class="meter" aria-hidden="true"><i id="gm"></i></div><small id="gt"></small>`;
