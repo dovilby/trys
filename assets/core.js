@@ -25,7 +25,7 @@ const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const daysTo=s=>Math.round((pd(s)-day0())/864e5);
 const dateLT=s=>{const d=pd(s);return`${MON[d.getMonth()]} ${d.getDate()} d., ${WD[d.getDay()]}`};
 const testDate=x=>x.check?"Pasitikrinimui":!x.d?"Data dar nežinoma":x.d2?`${MON[pd(x.d).getMonth()]} ${pd(x.d).getDate()}–${pd(x.d2).getDate()} d.`:dateLT(x.d);
-const left=x=>{if(!x.d)return x.check?"be datos":"";const n=daysTo(x.d2||x.d),m=daysTo(x.d);if(n<0)return"jau praėjo";if(m<=0)return"šiandien";if(m===1)return"rytoj!";return`liko ${m} d.`};
+const left=x=>{if(!x.d)return"";const n=daysTo(x.d2||x.d),m=daysTo(x.d);if(n<0)return"jau praėjo";if(m<=0)return"šiandien";if(m===1)return"rytoj!";return`liko ${m} d.`};
 
 /* Kontrolinio užduotys: po lygiai iš kiekvienos temos, visada tos pačios pagal varianto numerį */
 const KT_MIN=30;

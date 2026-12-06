@@ -1,1 +1,1 @@
-window.SITE={"ns": "trys", "grade": "3", "name": "3 klasė", "url": "https://dovilby.github.io/trys/", "tests": [{"key": "mat3-reiskiniai", "href": "3-klase/matematika.html", "t": "Matematika", "topic": "Reiškiniai ir lygtys (I skyrius)", "d": null, "check": true}]};
+window.SITE={"ns": "trys", "grade": "3", "name": "3 klasė", "url": "https://dovilby.github.io/trys/", "bugs": "dovile.byciene@gmail.com", "tests": [{"key": "mat3-reiskiniai", "href": "3-klase/matematika.html", "t": "Matematika", "topic": "Reiškiniai ir lygtys (I skyrius)", "d": null, "check": true}]};
