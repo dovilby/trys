@@ -439,3 +439,44 @@ h2.th .tn{flex:none;width:42px;height:42px;border-radius:50%;background:var(--tc
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .klsvg .klm{fill:#4f6f47}:root:not([data-theme=light]) .klsvg .klm2{fill:#3d5637}}
 @media print{.pl.wide{height:30px;margin-top:2px}:root[data-grade="3"] .pl.wide{height:38px}.pl.pin{min-width:28mm}.pl.pshort{min-width:9mm;width:9mm}.pwork{border:1px dashed #888;border-radius:6px;height:24mm;margin:4px 0 6px;padding:1px 6px;font-size:9pt;color:#555}.pbox{width:11mm!important;height:9mm!important}.pfrac{gap:2px}.pbar{display:block;width:11mm;border-top:2px solid #000}.phint{font-size:8.5pt;color:#444}.psort td{height:9mm}.psi{display:inline-block;margin-right:10px}.pocol{flex-direction:column;gap:3px!important}.nowrap{white-space:nowrap}.sheet .fmap svg{max-height:85mm;width:auto;max-width:100%}.plist>li{break-inside:avoid}:root[data-grade="3"] .sheet{font-size:12.5pt}}
 .plan li a{display:inline-block;padding:9px 0;min-height:40px}.top>a:first-child{display:inline-block;padding:9px 0;min-height:40px}
+/* v34: skiltys, kompaktiška antraštė, klaidų taisymas */
+.nav{display:block;padding:8px max(5vw,16px) 8px}
+.grp{display:flex;gap:6px;margin:0 0 8px}
+.gb{flex:1 1 0;min-height:40px;border:2px solid var(--hd);background:var(--card);color:var(--ink);border-radius:12px;font-weight:900;font-size:15px;padding:4px 6px}
+.gb.on{background:var(--hd);color:#fff}
+.chipsrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chipsrow::-webkit-scrollbar{display:none}
+.chipsrow a{min-height:40px;padding:7px 14px}
+.chipsrow a.og{display:none}
+.top.cmp{padding:8px max(5vw,16px) 9px}
+.top.cmp h1{font-size:20px;margin-top:2px}
+.top.cmp>p{font-size:14px;margin-top:1px}
+.top.cmp .meter{margin-top:6px}
+.top.cmp small{font-size:13px;margin-top:3px}
+.top.cmp .who{font-size:14px}
+.q.was-wrong{box-shadow:0 0 0 5px #e0a400}
+.q.was-wrong:not(.ok):not(.bad){background:#fff6d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .q.was-wrong:not(.ok):not(.bad){background:#2f2810}}
+:root[data-theme=dark] .q.was-wrong:not(.ok):not(.bad){background:#2f2810}
+.prevw,.opt.prevw,.tok.prevw,.seg button.prevw{background:var(--nol)!important;border-color:var(--no)!important;box-shadow:inset 0 0 0 3px var(--no)!important;color:var(--ink)}
+.mrow.prevw,.tl li.prevw{background:var(--nol);border-radius:10px;box-shadow:inset 4px 0 0 var(--no);padding-left:8px}
+.mrow.prevw select{border-color:var(--no);border-width:3px}
+.mk.tap.prevw .dot{fill:#8b0000;stroke:#ffd23f;stroke-width:5}
+.prevtip{margin:6px 0 8px;padding:6px 10px;border-radius:10px;background:var(--nol);color:var(--ink);border-left:5px solid var(--no);font-weight:700}
+.prevv{color:var(--no);text-decoration:line-through}
+.fixbox{border:3px solid #e0a400;border-radius:16px;padding:10px 12px 14px;margin:0 0 18px;background:var(--card)}
+.fixbox>h3{margin:2px 0 4px;font-size:21px}
+.fixbox>p{margin:0 0 10px}
+.ylw{background:#ffe066;color:#3b2a00;padding:0 5px;border-radius:5px}
+.rd{background:var(--no);color:#fff;padding:0 5px;border-radius:5px}
+.fxnext{align-items:center}
+.swipetip{color:var(--mute);font-size:14px;font-weight:700;margin-left:10px}
+.dltip{margin:0 0 10px}
+@media print{.grp,.chipsrow,.fixbox>p,.fxnext,.swipetip,.prevtip{display:none!important}}
+.ptsb{border-radius:99px;padding:1px 9px;font-size:13px;font-weight:800;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.aw{font-size:.92em;color:var(--mute);margin:1px 0 4px}@media print{.aw{color:#333}}
+.k3hi{font-weight:800;margin:4px 0 8px}
+.k3h{display:flex;align-items:center;gap:8px}.k3ic{flex:none}
+.k3star{display:flex;align-items:center;gap:10px;font-weight:800;margin:6px 0 12px;break-inside:avoid}
+.fixbox,#app .q,#app [id]{scroll-margin-top:118px}
+h3.pvh{margin-top:22px}
