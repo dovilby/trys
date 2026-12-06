@@ -73,8 +73,9 @@ const dueKeys=()=>Object.keys(S.rv).filter(k=>S.rv[k].due<=today()&&keyTask(k)).
 
 /* anglų kalbos įgarsinimas */
 const EN=/^[A-Za-z][A-Za-z0-9 ,.'’!?“”:;()\-_]*$/;
-const canSay=s=>D.tts&&"speechSynthesis"in window&&EN.test(String(s).trim())&&/[A-Za-z]{2}/.test(s);
-const say=s=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(s).replace(/_+/g," … "));u.lang=D.tts;u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+const appTTS=()=>{try{return!!(window.AndroidApp&&AndroidApp.canSpeak&&AndroidApp.canSpeak())}catch(e){return false}};
+const canSay=s=>D.tts&&("speechSynthesis"in window||appTTS())&&EN.test(String(s).trim())&&/[A-Za-z]{2}/.test(s);
+const say=s=>{if(!("speechSynthesis"in window)&&appTTS()){try{AndroidApp.speak(String(s).replace(/_+/g," … "),D.tts,.85)}catch(e){}return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(s).replace(/_+/g," … "));u.lang=D.tts;u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
 const SPK=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>`;
 const spk=(s,label)=>canSay(s)?`<button class="spk" data-say="${esc(s)}" aria-label="Klausyti: ${esc(label||s)}">${SPK}</button>`:"";
 
@@ -218,6 +219,7 @@ function memo(){const due=dueKeys().filter(k=>!S.a["rv-"+k]).length,adv=advice()
   ${Object.keys(S.a).length||S.kt?`<div class="fresh"><span><b>Iki šiol tik bandei?</b> Jei nori ruoštis rimtai nuo pradžių, gali ištrinti visus šio dalyko atsakymus.</span><button class="btn ghost sm" data-act="resetall">↺ Pradėti visą dalyką iš naujo</button></div>`:""}
   ${!S.dg||!S.dg.done?`<a class="duebox dgbox" href="#diag"><b>Ką jau moku? Pasitikrink per 5 minutes</b><span>${dgN()} ${klaus(dgN())} iš visų temų parodys, kurias temas jau moki, o kurias verta mokytis pirmiausia.</span></a>`:""}
   ${due?`<a class="duebox" href="#kartoti"><b>Šiandien pakartok ${due} ${due===1?"užduotį":"užduotis"}</b><span>Tai užduotys, kuriose anksčiau suklydai. Spausk čia.</span></a>`:""}
+  ${D.tts&&!("speechSynthesis"in window)&&!appTTS()?`<p class="tip nosay">🔈 Šiame įrenginyje tarimo (balso) mygtukai nerodomi, nes ${window.AndroidApp?"programėlė dar senos versijos – atsisiųskite ir įdiekite naujausią programėlę iš tos pačios nuorodos":"naršyklė neturi balso – atidarykite svetainę Chrome naršyklėje"}.</p>`:""}
   <div class="memo">${D.memo.map((m,mi)=>`<section class="mc" id="m${mi}"><h3>${F(m.h)}</h3>${m.tb?`<div class="scroll"><table>${m.tb.map((r,ri)=>`<tr>${r.map((c,ci)=>ri===0&&m.th?`<th>${fmt(c)}</th>`:`<td>${fmt(c)} ${m.say&&m.say.includes(ci)?spk(String(c).replace(/<[^>]+>/g,"")):""}</td>`).join("")}</tr>`).join("")}</table></div>`:""}${m.li?`<ul>${m.li.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul>`:""}${m.fig?U.figHtml(m.fig):""}</section>`).join("")}</div>
   <div class="noprint">
   ${adv.length?`<div class="plan"><b>Patarimas:</b> pakartok ${adv.slice(0,3).map(a=>`<a href="#${a.id}">${esc(a.n)}</a> (${a.w} ${klaid(a.w)})`).join(", ")}.</div>`:""}

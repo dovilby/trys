@@ -426,3 +426,6 @@ h2.th .tn{flex:none;width:42px;height:42px;border-radius:50%;background:var(--tc
 
 .updbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;background:#fff1c2;color:#3b2a00;border-bottom:2px solid #e0a400;padding:8px 12px;font-weight:800;text-align:center}.updbar .btn{min-height:40px}
 @media print{.updbar{display:none!important}}body.printing .updbar{display:none!important}
+.syms{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-start}.syms figure{margin:0;display:grid;justify-items:center;gap:4px;max-width:104px}.syms img{display:block;height:64px;width:auto;border-radius:4px}.syms figcaption{font-size:13px;font-weight:700;text-align:center;line-height:1.25}
+.ftree svg{display:block}
+@media print{.syms img{height:22mm}.ftree svg{max-width:105mm}}
