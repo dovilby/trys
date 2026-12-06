@@ -111,7 +111,7 @@ function mistakesSheet(D,S,withAns,who,only){const G=mistakesGroups(D,S,only);if
 
 /* Pažangos perkėlimas failu */
 function exportData(){const o={};ls.keys().filter(k=>k.startsWith(NS+"-")&&!/-(pin|tev|pinrec|pinlog)$/.test(k)).forEach(k=>o[k]=ls.get(k));return JSON.stringify({site:NS,v:1,date:new Date().toISOString(),data:o})}
-function importData(txt){const j=JSON.parse(txt);if(!j||j.site!==NS||!j.data)throw new Error("bad");Object.entries(j.data).forEach(([k,v])=>{if(k.startsWith(NS+"-"))ls.set(k,v)});return Object.keys(j.data).length}
+function importData(txt){const j=JSON.parse(txt);if(!j||j.site!==NS||!j.data)throw new Error("bad");Object.entries(j.data).forEach(([k,v])=>{if(k.startsWith(NS+"-")&&!/-(pin|pinrec|pinlog|pcv)$/.test(k))ls.set(k,v)});return Object.keys(j.data).length}
 
 /* Atsisiunčiami dokumentai: atmintinė, užduočių lapas, kontrolinis, atsakymai */
 function docHead(D,sub){return`<div class="ph"><b>${esc(D.title)}</b><span>${esc(sub)}</span></div>`}
