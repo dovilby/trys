@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#5b2a86">
 <meta name="robots" content="noindex">
 <title>Tėvams – 3 klasė</title>
-<link rel="stylesheet" href="assets/engine.css?v=16">
+<link rel="stylesheet" href="assets/engine.css?v=18">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/favicon-32.png">
 <style>
@@ -38,9 +38,9 @@ main{max-width:920px;margin:0 auto;padding:12px max(5vw,16px) 40px}
 <div id="inapp"></div>
 <header class="top"><a href="./">← Visi dalykai</a><h1>Tėvams</h1><p>Ataskaitos, spausdinimas ir atsakymai. Vaikams šios dalies nereikia.</p></header>
 <main id="app"></main>
-<script src="assets/site.js?v=16"></script>
+<script src="assets/site.js?v=18"></script>
 <script src="assets/qrcode.js"></script>
-<script src="assets/core.js?v=16"></script>
+<script src="assets/core.js?v=18"></script>
 <script src="3-klase/data/matematika.js"></script>
 <script src="3-klase/data/matematika-ats.js"></script>
 <script src="3-klase/data/lietuviu.js"></script>
@@ -106,14 +106,14 @@ function monthly(id){const months=new Set();const rows=U.TESTS.map(x=>{const r=U
   const M=[...months].sort().slice(-6);if(!M.length)return`<p class="tip">Apžvalga atsiras, kai šiame įrenginyje bus atlikta užduočių.</p>`;
   return`<div class="scroll"><table class="rt"><tr><th>Dalykas</th>${M.map(m=>`<th>${MN[+m.slice(5)-1]}</th>`).join("")}</tr>${rows.map(({x,mo})=>`<tr><td>${esc(x.t)}</td>${M.map(m=>{const o=mo[m];return`<td>${o&&o.n?`${o.n} užd.<br><small>${Math.round(o.f/o.n*100)} % iš 1 karto${o.kt&&o.kt.length?"<br>bandom.: "+o.kt.join(", "):""}</small>`:"–"}</td>`}).join("")}</tr>`).join("")}</table></div><p class="tip">Rodoma tik šiame įrenginyje atlikta veikla.</p>`}
 function repText(id){const rows=U.TESTS.map(x=>({x,r:U.J(K("sum-"+pref(id)+x.key),null)}));
-  return{rows,txt:`${U.SITE.name}: ataskaita (${new Date().toLocaleDateString("lt-LT")})\n\n`+rows.filter(o=>o.r&&o.r.done).map(({x,r})=>`${r.title}\n${U.testDate(x)}. Atlikta ${r.done} iš ${r.n}. Įvertinimas ${r.g1}/10${r.done<r.n?" (preliminarus)":""}, po taisymo ${r.g2}/10.`+(r.kt&&r.kt.length?` Bandomasis kontrolinis: ${r.kt.map(h=>h.g+"/10").join(", ")}.`:"")+(r.advice&&r.advice.length?`\nPakartoti: ${r.advice.join(", ")}`:"")).join("\n\n")}}
+  return{rows,txt:`${U.SITE.name}: ataskaita (${new Date().toLocaleDateString("lt-LT")})\n\n`+rows.filter(o=>o.r&&o.r.done).map(({x,r})=>`${r.title}\n${U.testDate(x)}. Atlikta ${r.done} iš ${r.n}. ${(r.lv??r.lvi)!=null?`Pasiekimų lygis (orientacinis): ${U.LVN[r.lv??r.lvi]}.`:`Įvertinimas ${r.g1}/10${r.done<r.n?" (preliminarus)":""}, po taisymo ${r.g2}/10.`}`+(r.kt&&r.kt.length?` Bandomasis kontrolinis: ${r.kt.map(h=>h.g+"/10").join(", ")}.`:"")+(r.advice&&r.advice.length?`\nPakartoti: ${r.advice.join(", ")}`:"")).join("\n\n")}}
 function main(){if(fromLink())return;if(!open)return gate();const P=U.profiles();const ids=P.length?P.map(p=>p.id):[""];if(!ids.includes(who))who=ids[0];
   const {rows,txt}=repText(who);const gauta=U.J(K("gauta"),[]);const log=U.J(K("pinlog"),[]);
   app.innerHTML=`
   ${log.length?`<div class="warn">Dėmesio: slaptažodis buvo atkurtas be kodo: ${log.map(esc).join(", ")}. Jei to nedarėte jūs – galbūt atsakymus matė vaikas.</div>`:""}
   <section class="sec"><h2>Šio įrenginio ataskaita</h2>
    ${P.length>1?`<div class="tabs">${P.map(p=>`<button data-who="${esc(p.id)}" aria-pressed="${p.id===who}">${esc(p.n)}</button>`).join("")}</div>`:""}
-   <div class="rl">${rows.map(({x,r})=>`<div class="ri"><b><a href="${x.href}">${esc(x.t)}</a></b> <small>${esc(U.left(x))}</small><span>${r&&r.done?`Atlikta <b>${r.done} iš ${r.n}</b> · įvertinimas <b>${r.g1}/10</b> · po taisymo ${r.g2}/10${r.kt&&r.kt.length?` · bandomasis <b>${r.kt[r.kt.length-1].g}/10</b>`:""}${r.due?` · kartoti ${r.due}`:""}`:"dar nepradėta"}</span></div>`).join("")}</div>
+   <div class="rl">${rows.map(({x,r})=>`<div class="ri"><b><a href="${x.href}">${esc(x.t)}</a></b> <small>${esc(U.left(x))}</small><span>${r&&r.done?`Atlikta <b>${r.done} iš ${r.n}</b> · ${(r.lv??r.lvi)!=null?`lygis <b>${esc(U.LVN[r.lv??r.lvi])}</b>${r.ktp!=null?` · bandomasis <b>${r.ktp} %</b>`:""}`:`įvertinimas <b>${r.g1}/10</b> · po taisymo ${r.g2}/10${r.kt&&r.kt.length?` · bandomasis <b>${r.kt[r.kt.length-1].g}/10</b>`:""}`}${r.due?` · kartoti ${r.due}`:""}`:"dar nepradėta"}</span></div>`).join("")}</div>
    ${rows.some(o=>o.r&&o.r.advice&&o.r.advice.length)?`<p><b>Silpniausios temos:</b> ${rows.filter(o=>o.r&&o.r.advice&&o.r.advice.length).map(o=>esc(o.x.t)+": "+esc(o.r.advice.slice(0,2).join(", "))).join("; ")}</p>`:""}
    <p class="tip">Čia – tik šiame telefone ar planšetėje atliktos užduotys. Jei vaikas mokosi savo telefone, žr. skiltį „Gautos ataskaitos“.</p>
    <div class="share"><button class="btn" id="sh">Siųsti</button><button class="btn ghost" id="cp">Kopijuoti</button></div><p class="hint" id="rh" hidden></p></section>
