@@ -317,7 +317,7 @@ app.addEventListener("click",async e=>{
   else if(act==="oc"){const seq=S.t[key]||[];if(t.items.some((_,j)=>seq[j]===undefined||seq[j]===null))return hint(card,"Sudėliok visas korteles.");setA(key,{v:seq.slice(0,t.items.length),ok:t.items.every((_,j)=>seq[j]===j)},kd);after()}
   else if(act==="or"){S.t[key]=[];save();rer()}
   else if(act==="sp"){const pk=S.t[key]||{};pk[b.dataset.j]=+b.dataset.v;S.t[key]=pk;save();rer()}
-  else if(act==="sc"){const pk=S.t[key]||{};if(t.items.some((_,j)=>pk[j]===undefined))return hint(card,"Surūšiuok visus žodžius.");setA(key,{v:pk,ok:t.items.every(([,g],j)=>pk[j]===g)},kd);after()}
+  else if(act==="sc"){const pk=S.t[key]||{};if(t.items.some((_,j)=>pk[j]===undefined))return hint(card,"Pasirink atsakymą kiekvienoje eilutėje.");setA(key,{v:pk,ok:t.items.every(([,g],j)=>pk[j]===g)},kd);after()}
   else if(act==="lc"){S.t[key+"-s"]=+b.dataset.v;save();rer()}
   else if(act==="ls"){const s=S.t[key+"-s"];const pk=S.t[key]||{};if(s==null){if(pk[b.dataset.j]!=null){pk[b.dataset.j]=null;S.t[key]=pk;save();rer();return}return hint(card,"Pirmiausia paliesk įvykį viršuje.")}pk[b.dataset.j]=s;S.t[key]=pk;delete S.t[key+"-s"];save();rer()}
   else if(act==="lr"){S.t[key]={};delete S.t[key+"-s"];save();rer()}

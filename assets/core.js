@@ -43,7 +43,7 @@ function ansText(t,seed){const k=kind(t);
   if(k==="order"){const C=shuf(t.items,seed||"");return t.items.map((_,i)=>"ABCDEFGH"[C.findIndex(c=>c[1]===i)]).join(" → ")}
   if(k==="sort")return t.g.map((g,gi)=>g+": "+t.items.filter(x=>x[1]===gi).map(x=>x[0]).join(", ")).join("; ");
   if(k==="tap")return`${t.t[t.a].replace(/[.,!?:;„“]/g,"")} → ${t.fix}`;
-  if(k==="line")return t.items.map(x=>x[1]+" – "+x[0]).join("; ");
+  if(k==="line"){if(!seed)return t.items.map(x=>x[1]+" – "+x[0]).join("; ");const C=shuf(t.items,seed);return t.items.map((x,i)=>x[1]+" – "+"ABCDEFGH"[C.findIndex(c=>c[1]===i)]+" ("+x[0]+")").join("; ")}
   if(k==="cross")return t.rows.map((r,i)=>`${i+1}. ${r.a}`).join("; ")+"; žodis "+t.kw;
   if(k==="open")return"Pavyzdys: "+t.m;return""}
 
@@ -55,8 +55,8 @@ function qPrint(t,seed){const k=kind(t),L="ABCDEFGH";let q=fmt(esc(t.q||""));let
   else if(k==="fr")b=`<div class="pfr">Atsakymas: <span class="pbox"></span> <span class="pfrac"><span class="pbox"></span><span class="pbox"></span></span></div>`;
   else if(k==="match"){const R=shuf(t.p.map(x=>x[1]),seed);b=`<table class="pt"><tr><td>${t.p.map((p,i)=>`${i+1}. ${fmt(esc(p[0]))}`).join("<br>")}</td><td>${R.map(([r],i)=>`${L[i]}) ${fmt(esc(r))}`).join("<br>")}</td></tr></table><div>Atsakymas: ${t.p.map((_,i)=>`${i+1}–___`).join("  ")}</div>`}
   else if(k==="order"){const C=shuf(t.items,seed);b=`<div>${C.map(([c],i)=>`${L[i]}) ${fmt(esc(c))}`).join("<br>")}</div><div>Tvarka: ${t.items.map(()=>"___").join(" → ")}</div>`}
-  else if(k==="sort")b=`<div>Žodžiai: <b>${t.items.map(x=>esc(x[0])).join(", ")}</b></div><table class="pt grid"><tr>${t.g.map(g=>`<th>${esc(g)}</th>`).join("")}</tr><tr>${t.g.map(()=>"<td>&nbsp;<br>&nbsp;<br>&nbsp;</td>").join("")}</tr></table>`;
-  else if(k==="tap")b=`<div class="pq">${esc(t.t.join(" "))}</div><div>Pabrauk klaidingą žodį ir parašyk teisingai: <span class="pl">______________</span></div>`;
+  else if(k==="sort")b=`<div>Surašyk į lentelę: <b>${t.items.map(x=>fmt(esc(x[0]))).join(", ")}</b></div><table class="pt grid"><tr>${t.g.map(g=>`<th>${esc(g)}</th>`).join("")}</tr><tr>${t.g.map(()=>"<td>&nbsp;<br>&nbsp;<br>&nbsp;</td>").join("")}</tr></table>`;
+  else if(k==="tap")b=`<div class="pq">${esc(t.t.join(" "))}</div><div>Pabrauk klaidą ir parašyk teisingai: <span class="pl">______________</span></div>`;
   else if(k==="line"){const C=shuf(t.items,seed);b=`<div>${C.map(([c],i)=>`${L[i]}) ${esc(c[0])}`).join("<br>")}</div><div>Prie metų įrašyk raidę: ${t.items.map(x=>`${esc(x[1])} – ___`).join(";  ")}</div>`}
   else if(k==="open")b=`<div class="pl wide"></div><div class="pl wide"></div><div class="pl wide"></div>`;
   const fig=t.fig?figHtml(t.fig):"";
