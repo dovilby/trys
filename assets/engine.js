@@ -237,7 +237,7 @@ function foot(keys,next){const s=stat(keys),w=wrongKeys(keys);
 
 const TCOL=["#2563c9","#0f766e","#b45309","#9d2a8a","#6d28d9","#15803d","#be123c","#0e7490"],tcol=i=>TCOL[i%TCOL.length];
 const GRP=[["mok","Mokausi"],["zai","Žaidžiu"],["pas","Pasitikrinu"]];
-const views=()=>{const due=dueKeys().filter(k=>!S.a["rv-"+k]).length;return[["atmintine","Atmintinė","mok"],...D.topics.map((t,i)=>[t.id,(i+1)+". "+(t.s||t.n),"mok"]),["kartoti","Kartoti"+(due?` (${due})`:""),"mok"],["lapas","Ant lapo","mok"],["uzrasai","Užrašai","mok"],...(D.cards&&D.cards.length?[["korteles","Kortelės","zai"]]:[]),...(D.pairs?[["poros","Rask porą","zai"]]:[]),["kalnas","Kopimas į viršūnę","zai"],...mgOn().map(x=>[x,MGL[x],"zai"]),...(D.timeline?[["laikas","Laiko juosta","zai"]]:[]),["diag","Ką jau moku?","pas"],["mix","Mišrus testas","pas"],["kontrolinis","Kontrolinis","pas"],["zenkliukai","Mano kelias","pas"],["ataskaita","Ataskaita","pas"]]};
+const views=()=>{const due=dueKeys().filter(k=>!S.a["rv-"+k]).length;return[["atmintine","Atmintinė","mok"],...D.topics.map((t,i)=>[t.id,(i+1)+". "+(t.s||t.n),"mok"]),["kartoti","Kartoti"+(due?` (${due})`:""),"mok"],["lapas","Ant lapo","mok"],["uzrasai","Užrašai","mok"],...(D.cards&&D.cards.length?[["korteles","Kortelės","zai"]]:[]),...mgOn().filter(x=>x!=="greitukai").map(x=>[x,MGL[x],"zai"]),...(D.pairs?[["poros","Rask porą","zai"]]:[]),...(D.timeline?[["laikas","Laiko juosta","zai"]]:[]),["kalnas","Kopimas į viršūnę","zai"],...mgOn().filter(x=>x==="greitukai").map(x=>[x,MGL[x],"zai"]),["mix","Mišrus testas","pas"],["diag","Ką jau moku?","pas"],["kontrolinis","Kontrolinis","pas"],["zenkliukai","Mano kelias","pas"],["ataskaita","Ataskaita","pas"]]};
 const nextOf=id=>{const ti=D.topics.findIndex(t=>t.id===id);return ti>=0&&ti<D.topics.length-1?D.topics[ti+1].id:"kontrolinis"};
 const LGK=NS+"-lg-"+PX+D.key;let LG={};try{LG=JSON.parse(ls.get(LGK))||{}}catch(e){}
 
@@ -261,7 +261,7 @@ function memo(){const due=dueKeys().filter(k=>!S.a["rv-"+k]).length,adv=advice()
   ${!S.dg||!S.dg.done?`<div class="duebox dgbox"><b>Ką jau moku? Pasitikrink per 5 minutes</b><span>${dgN()} ${klaus(dgN())} iš visų temų parodys, kurias temas jau moki, o kurias verta mokytis pirmiausia.</span><a class="btn dbtn" href="#diag">Pasitikrinti →</a></div>`:""}
   ${due?`<div class="duebox"><b>Šiandien pakartok ${due} ${due===1?"užduotį":"užduotis"}</b><span>Tai užduotys, kuriose anksčiau suklydai.</span><a class="btn dbtn" href="#kartoti">Kartoti →</a></div>`:""}
   ${D.tts&&!("speechSynthesis"in window)&&!appTTS()?`<p class="tip nosay">🔈 Šiame įrenginyje tarimo (balso) mygtukai nerodomi, nes ${window.AndroidApp?"programėlės versija per sena – atsisiųskite ir įdiekite naujausią programėlę iš tos pačios nuorodos":"naršyklė neturi balso – atidarykite svetainę Chrome naršyklėje"}.</p>`:""}
-  <div class="memo">${D.memo.map((m,mi)=>`<section class="mc" id="m${mi}"><h3>${F(m.h)}</h3>${m.tb?`<div class="scroll"><table>${m.tb.map((r,ri)=>`<tr>${r.map((c,ci)=>ri===0&&m.th?`<th>${fmt(c)}</th>`:`<td>${fmt(c)} ${m.say&&m.say.includes(ci)?spk(String(c).replace(/<[^>]+>/g,"")):""}</td>`).join("")}</tr>`).join("")}</table></div>`:""}${m.li?`<ul>${m.li.map(x=>`<li>${fmt(x)}${m.sayli?spk(String(x).split(" – ")[0].replace(/<[^>]+>/g,"").trim()):""}</li>`).join("")}</ul>`:""}${m.sayall&&canSay(m.sayall)?`<div class="row noprint"><button class="btn ghost sm" data-say="${esc(m.sayall)}">🔈 Klausyti visos istorijos</button></div>`:""}${m.fig?U.figHtml(m.fig):""}</section>`).join("")}</div>
+  <div class="memo">${D.memo.map((m,mi)=>`<section class="mc" id="m${mi}"><h3>${F(m.h)}</h3>${m.tb?`<div class="scroll"><table>${m.tb.map((r,ri)=>`<tr>${r.map((c,ci)=>ri===0&&m.th?`<th>${fmt(c)}</th>`:`<td>${fmt(c)} ${m.say&&m.say.includes(ci)?spk(String(c).replace(/<[^>]+>/g,"")):""}</td>`).join("")}</tr>`).join("")}</table></div>`:""}${m.li?`<ul>${m.li.map(x=>`<li>${fmt(x)}${m.sayli?spk(String(x).split(" – ")[0].replace(/<[^>]+>/g,"").replace(/[“”„"]/g,"").trim()):""}</li>`).join("")}</ul>`:""}${m.sayall&&canSay(m.sayall)?`<div class="row noprint"><button class="btn ghost sm" data-say="${esc(m.sayall)}">🔈 Klausyti viso eilėraščio</button></div>`:""}${m.fig?U.figHtml(m.fig):""}</section>`).join("")}</div>
   <div class="noprint">
   ${adv.length?`<div class="plan"><b>Patarimas:</b> pakartok ${adv.slice(0,3).map(a=>`<a href="#${a.id}">${esc(a.n)}</a> (${a.w} ${klaid(a.w)})`).join(", ")}.</div>`:""}
   <h2>Užduotys</h2><div class="grid">${D.topics.map((t,i)=>{const s=stat(topicKeys(t)),h=stat(hardKeys(t));return`<a class="tc tct" style="--tc:${tcol(i)}" href="#${t.id}"><b>${i+1}. ${esc(t.n)}</b><span>${s.d} iš ${s.n} atlikta${h.n?` · sudėtingesnių ${h.d} iš ${h.n}`:""}</span><div class="bar"><i style="width:${s.d/s.n*100}%"></i></div><div class="stars">${stars(s.d?s.k/s.n:0)}</div></a>`}).join("")}
@@ -421,7 +421,7 @@ function pgStart(){const P=D.pairs.p,np=Math.min(6,P.length),pick=shuf(P.map((_,
 let PGO=[],PGT=null,PGNEW=-1;
 function poros(){if(!pgValid(S.pg))pgStart();const G=S.pg,P=D.pairs.p,np=G.c.length/2,win=G.got.length===np,miss=PGO.length===2;
   const ej=n=>n%10===1&&n%100!==11?"ėjimą":n%10>=2&&n%10<=9&&!(n%100>=11&&n%100<=19)?"ėjimus":"ėjimų";
-  return`<h2>Rask porą</h2><p>Atversk dvi korteles. ${esc(D.pairs.how||"Jei kortelės sudaro porą – pora tavo!")} Jei atversi ne porą – kortelės vėl užsivers. Pasistenk įsiminti, kur kas buvo.</p><p class="tip">${esc(D.pairs.src||"")}</p>
+  return`<h2>Rask porą</h2><p>Atversk dvi korteles. ${esc(D.pairs.how||"Jei kortelės sudaro porą – pora tavo!")} Jei atversi ne porą – kortelės liks atverstos, kol paliesi trečią kortelę. Tada jos užsivers, todėl įsimink, kur kas buvo.</p><p class="tip">${esc(D.pairs.src||"")}</p>
   <div class="pgbar"><span>Rasta porų: <b>${G.got.length}</b> iš ${np}</span><span>Ėjimų: <b>${G.m}</b></span>${G.best?`<span>Geriausias: ${G.best}</span>`:""}</div>
   ${win?`<div class="ktend ok"><b>Radai visas poras per ${G.m} ${ej(G.m)}!</b>${G.best===G.m?" Tai tavo geriausias rezultatas!":""}</div>`:miss?`<p class="pgmsg" role="status">Ne pora – paliesk kitą kortelę.</p>`:`<p class="pgmsg" role="status">&nbsp;</p>`}
   <div class="pgg">${G.c.map(([pi,sd],i)=>{const got=G.got.includes(pi),open=PGO.includes(i),up=got||open;return`<button type="button" class="pgc ${up?"up":"back"} ${i===PGNEW&&up?"flip":""} ${got?"got":""} ${open&&!got?(miss?"open miss":"open"):""}" data-act="pgt" data-v="${i}" ${got?'aria-disabled="true"':""} aria-label="${up?esc(U.plain(typeof P[pi][sd]==="string"?P[pi][sd]:"paveikslėlis")):"Kortelė "+(i+1)+", užversta"}">${up?pgFace(P[pi][sd]):'<span aria-hidden="true">?</span>'}</button>`}).join("")}</div>
@@ -431,7 +431,7 @@ function pgTap(i){const G=S.pg;if(!pgValid(G)){pgStart();rer();return}if(!G.c[i]
   PGO.push(i);PGNEW=i;
   if(PGO.length===2){G.m++;const[a,b]=PGO;
     if(G.c[a][0]===G.c[b][0]){G.got.push(G.c[a][0]);PGO=[];tone(true);if(G.got.length===G.c.length/2&&(!G.best||G.m<G.best))G.best=G.m}
-    else{clearTimeout(PGT);PGT=setTimeout(()=>{PGO=[];PGNEW=-1;if(location.hash.split("~")[0]==="#poros")rer()},2600)}
+    else{clearTimeout(PGT)}
     save()}
   rer()}
 /* Laiko juosta */
@@ -472,7 +472,7 @@ function newBadges(){const on=badges().filter(b=>b[2]).map(b=>b[0].replace(/ ★
   const html=`<div class="newbd" role="status"><b>🏅 Naujas ženkliukas!</b> <span>${esc(nw.map(x=>x.replace(/\*$/," ★")).join(", "))}</span> <a href="#zenkliukai">Mano kelias</a></div>`;
   const tg=(LASTKEY&&app.querySelector(`[data-key="${LASTKEY}"]`))||app.querySelector(".fcbtn");if(tg)tg.insertAdjacentHTML("afterend",html);else app.insertAdjacentHTML("afterbegin",html)}
 /* ===== Matematikos žaidimai (generatoriai – U.MG, core.js) ===== */
-const MG=U.MG,MGL={zingsniai:"Žingsnis po žingsnio",picos:"Picų kepykla",tiese:"Skaičių tiesė",svarstykles:"Svarstyklės",greitukai:"Greitukai"};
+const MG=U.MG,MGL={zingsniai:"Žingsnis po žingsnio",picos:"Picerija",tiese:"Skaičių tiesė",svarstykles:"Svarstyklės",greitukai:"Greitai"};
 const mgOn=()=>Array.isArray(D.mg)?D.mg.filter(x=>MGL[x]):[];
 const mgS=()=>{S.mg=S.mg&&typeof S.mg==="object"?S.mg:{};return S.mg};
 const newSeed=()=>(Date.now()%2147483647)||7;
@@ -522,12 +522,12 @@ function mgZcheck(){const Z=mgS().z,t=Z.r[Z.i],s=Z.step;let ok=false,msg="";
     if(!ok){const red=G(t.s,t.L)>1,imp=t.s>=t.L;return fail(imp?`Ne. Skaitiklis ${t.s} didesnis už vardiklį ${t.L}, todėl išskirk sveikąją dalį: ${t.s} : ${t.L}.${red?" Paskui suprastink.":""}`:red?`Ne. Skaitiklį ir vardiklį padalyk iš to paties skaičiaus – iš ${G(t.s,t.L)}.`:`Ne. Šios trupmenos keisti nereikia – ji jau suprastinta. Perrašyk ją: skaitiklis ${t.s}, vardiklis ${t.L}.`,`Ne. Teisingas atsakymas – ${F(MG.mixedStr(t.ans))}.`)}}
   if(ok){tone(true);Z.step++;Z.tries=0;if(Z.step>=5&&!Z.help)Z.sc++;MGFOC=true;save();rer()}}
 
-/* 2. Picų kepykla */
+/* 2. Picerija */
 function pieTap(Lc,sel,done,res){const r=86,c=90;let s="";for(let i=0;i<Lc;i++){const a0=-Math.PI/2+i*2*Math.PI/Lc,a1=a0+2*Math.PI/Lc;const x0=c+r*Math.cos(a0),y0=c+r*Math.sin(a0),x1=c+r*Math.cos(a1),y1=c+r*Math.sin(a1);const on=sel.includes(i);
   s+=`<path class="ps ${on?"on":""}" ${done?"":`data-mg="ptap" data-i="${i}" role="button" tabindex="0" aria-pressed="${on}" aria-label="Dalis ${i+1}"`} d="M${c},${c} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z"/>`}
   return`<svg class="pietap ${res||""}" viewBox="0 0 180 180" width="200" height="200">${s}</svg>`}
 function mgP(){const st=mgS();if(!st.p||!Array.isArray(st.p.r))st.p={seed:newSeed(),i:0,sel:[],tries:0,sc:0,res:null},st.p.r=MG.pizzaRound(st.p.seed),save();const P=st.p,N=P.r.length;
-  const head=mgHead("Picų kepykla","Pažiūrėk į picas ir nuspalvink atsakymą: paliesk tiek dalių, kiek reikia. Dar kartą palietus – spalva nuimama.",P.i,N,P.sc);
+  const head=mgHead("Picerija","Pažiūrėk į picas ir nuspalvink atsakymą: paliesk tiek dalių, kiek reikia. Dar kartą palietus – spalva nuimama.",P.i,N,P.sc);
   if(P.i>=N)return head+mgEnd(P.sc,N,"pnew");
   const t=P.r[P.i],o=opH(t.op),done=P.res==="ok"||P.res==="shown";const g=G(t.s,t.L);
   const story=t.op==="+"?`Ant stalo buvo ${frH(t.a,t.b)} vienos picos ir dar ${frH(t.c,t.d)} kitos tokios pačios picos. Kiek picos iš viso?`:`Buvo ${frH(t.a,t.b)} picos. Vaikai suvalgė ${frH(t.c,t.d)} picos. Kiek picos liko?`;
@@ -580,7 +580,7 @@ function mgScheck(){const Q=mgS().s,t=Q.r[Q.i];const g=mgNum("s0");if(g==null)re
 /* 5. Greitukai */
 let QK=null,QKT=null;
 function mgQ(){const st=mgS(),best=(st.q&&st.q.best)||0;
-  const head=`<h2>Greitukai</h2><p ${QK&&!QK.over?'hidden':""}>Per 60 sekundžių atsakyk į kuo daugiau klausimų. Spausk teisingą atsakymą. Suklydus parodomas teisingas atsakymas ir einama toliau.</p><div class="pgbar"><span>Rekordas: <b>${best}</b></span>${QK?`<span>Laikas: <b id="qkt">${Math.max(0,Math.ceil((QK.end-Date.now())/1e3))}</b> s</span><span>Teisingai: <b>${QK.ok}</b> iš ${QK.n}</span>`:""}</div>`;
+  const head=`<h2>Greitai</h2><p ${QK&&!QK.over?'hidden':""}>Per 60 sekundžių atsakyk į kuo daugiau klausimų. Spausk teisingą atsakymą. Suklydus parodomas teisingas atsakymas ir einama toliau.</p><div class="pgbar"><span>Rekordas: <b>${best}</b></span>${QK?`<span>Laikas: <b id="qkt">${Math.max(0,Math.ceil((QK.end-Date.now())/1e3))}</b> s</span><span>Teisingai: <b>${QK.ok}</b> iš ${QK.n}</span>`:""}</div>`;
   if(!QK)return head+`<div class="row"><button class="btn" data-mg="qstart">▶ Pradėti</button></div>`;
   if(QK.over)return head+`<div class="ktend ${QK.ok>=best&&QK.ok>0?"ok":""}"><b>${QK.newBest?"Naujas rekordas!":"Laikas baigėsi!"}</b><span>Teisingai ${QK.ok} iš ${QK.n}.</span><div class="row"><button class="btn" data-mg="qstart">↻ Žaisti dar kartą</button></div></div>`;
   const q=QK.q;return head+`<div class="mgcard"><div class="mgprob">${F(q.q)}</div><div class="qkopts">${q.o.map((o,i)=>`<button class="opt ${QK.pick!=null?(o===q.a?"right":i===QK.pick?"wrong":""):""}" data-mg="qans" data-i="${i}" ${QK.pick!=null?"disabled":""}>${F(o)}</button>`).join("")}</div></div>`}
@@ -734,6 +734,6 @@ addEventListener("hashchange",()=>{LASTKEY=null;ONLYWRONG=false;if(S.fx&&(!Array
 addEventListener("storage",e=>{if(e.key===NK){NOTES=e.newValue||"";document.querySelectorAll("textarea[data-note]").forEach(t=>{if(t!==document.activeElement)t.value=NOTES})}});
 if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{})}
 app.addEventListener("click",e=>{const z=e.target.closest(".dlzip");if(!z||!D.dl)return;try{U.saveDocs(["santrauka","atmintine","uzduotys","kontrolinis","kontrolinis-2"].flatMap(f=>["pdf","docx"].map(x=>`../atsisiusti/${D.dl}-${f}.${x}`)),D.dl,()=>{}).catch(()=>{})}catch(err){}});
-nav.addEventListener("click",e=>{const g=e.target.closest(".gb");if(!g)return;const V=views(),G=g.dataset.g,last=LG[G];const tgt=V.some(v=>v[0]===last&&v[2]===G)?last:(V.find(v=>v[2]===G)||V[0])[0];if(location.hash.slice(1).split("~")[0]===tgt)render();else location.hash=tgt});
+nav.addEventListener("click",e=>{const g=e.target.closest(".gb");if(!g)return;const V=views(),G=g.dataset.g;const tgt=(V.find(v=>v[2]===G)||V[0])[0];if(location.hash.slice(1).split("~")[0]===tgt)render();else location.hash=tgt});
 render();
 }

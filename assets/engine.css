@@ -539,3 +539,4 @@ details.pad>summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;
 .mgsh{font-weight:900;margin-right:4px}
 .qkopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qkopts .opt{font-size:21px;min-height:64px;justify-content:center;text-align:center}
 .mgcard .btn:disabled{opacity:.45;cursor:default}
+.sum1 section.wtb{column-span:all}
