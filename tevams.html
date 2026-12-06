@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#5b2a86">
 <meta name="robots" content="noindex">
 <title>Tėvams – 3 klasė</title>
-<link rel="stylesheet" href="assets/engine.css?v=8">
+<link rel="stylesheet" href="assets/engine.css?v=10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/favicon-32.png">
 <style>
@@ -26,6 +26,9 @@ main{max-width:920px;margin:0 auto;padding:12px max(5vw,16px) 40px}
 .ansd h4{margin:10px 0 2px}
 .code{font:900 26px ui-monospace,Menlo,monospace;letter-spacing:3px;background:#fff8e0;border:2px dashed #e0a400;border-radius:12px;padding:10px;text-align:center;color:#3b2a00}
 .warn{background:#fff1c2;border:2px solid #e0a400;border-radius:12px;padding:10px 14px;color:#3b2a00}
+.okmsg{background:#e6f6ea;border:2px solid #2e9d55;border-radius:12px;padding:10px 14px;margin:8px 0;color:#123d22}
+.lbl2{display:block;font-weight:700;margin:12px 0 4px}
+#kn{width:100%;min-height:48px;font-size:17px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;box-sizing:border-box;font-family:inherit}
 .msg{white-space:pre-wrap;background:var(--hdl);border-radius:12px;padding:10px 14px}
 .rcv{border-top:1px solid var(--line);padding:8px 0}
 .rl{display:grid;gap:8px;margin:6px 0}.ri{border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:grid;gap:2px}.ri small{color:var(--mute)}.ri a{color:var(--acc)}
@@ -35,9 +38,9 @@ main{max-width:920px;margin:0 auto;padding:12px max(5vw,16px) 40px}
 <div id="inapp"></div>
 <header class="top"><a href="./">← Visi dalykai</a><h1>Tėvams</h1><p>Ataskaitos, spausdinimas ir atsakymai. Vaikams šios dalies nereikia.</p></header>
 <main id="app"></main>
-<script src="assets/site.js?v=8"></script>
+<script src="assets/site.js?v=10"></script>
 <script src="assets/qrcode.js"></script>
-<script src="assets/core.js?v=8"></script>
+<script src="assets/core.js?v=10"></script>
 <script src="3-klase/data/matematika.js"></script>
 <script src="3-klase/data/matematika-ats.js"></script>
 <script>
@@ -58,11 +61,19 @@ const SUBJ=k=>(window.SUBJS||{})[k];
 function received(code,saved){const r=U.parseCode(code);if(!r)return`<div class="warn">Nepavyko perskaityti ataskaitos kodo.</div>`;
   return`<div class="rl">${r.subj.map((o,i)=>{const x=U.TESTS[i];if(!o)return`<div class="ri"><b>${esc(x.t)}</b><span>dar nepradėta</span></div>`;const D=SUBJ(x.key);
     return`<div class="ri"><b>${esc(x.t)}</b> <small>${esc(U.left(x))}</small><span>Atlikta <b>${o.done} iš ${o.n}</b> · įvertinimas <b>${o.done?o.g1+"/10":"–"}</b> · po taisymo ${o.done?o.g2+"/10":"–"}${o.kt!=null?` · bandomasis <b>${o.kt}/10</b>`:""}${o.due?` · kartoti ${o.due}`:""}</span>${o.weak.length&&D?`<span class="tip">Pakartoti: ${o.weak.map(w=>D.topics[w]?esc(D.topics[w].n):"").filter(Boolean).join(", ")}</span>`:""}</div>`}).join("")}</div><p class="tip">Ataskaita iš ${esc(r.date)}. Įvertinimas – pagal atsakymus iš pirmo karto.</p>`}
-function fromLink(){const m=location.hash.match(/^#r=(.+)$/);if(!m)return false;const code=decodeURIComponent(m[1]);
+/* Susieti vaikai tėvų telefone: {kodas: {n: pavadinimas, L: [{c, t}]}} – saugoma tik šiame įrenginyje */
+const kids=()=>U.J(K("vaikai"),{}),setKids=o=>ls.set(K("vaikai"),JSON.stringify(o));
+function addTo(k,code){const o=kids();const x=o[k];if(!x.L.some(y=>y.c===code))x.L.push({c:code,t:Date.now()});x.L=x.L.slice(-30);setKids(o)}
+function fromLink(){const m=location.hash.match(/^#r=([^&]+)(?:&k=([a-z0-9]{8}))?$/);if(!m)return false;const code=decodeURIComponent(m[1]),k=m[2]||"";const known=k&&kids()[k];
+  if(known){addTo(k,code);app.innerHTML=`<section class="sec"><h2>${esc(known.n)} – nauja ataskaita</h2><div class="okmsg">Ataskaita išsaugota šiame telefone – kortelė „${esc(known.n)}“ atnaujinta.</div>${received(code)}<div class="row"><a class="btn" href="tevams.html">Į tėvų puslapį</a></div></section>`;return true}
   app.innerHTML=`<section class="sec"><h2>Vaiko ataskaita</h2>${received(code)}
+   ${k?`<label class="lbl2" for="kn">Kaip pavadinti šią vaiko kortelę? (pvz., vardas – jis lieka tik šiame telefone)</label><input id="kn" maxlength="20" autocomplete="off" placeholder="pvz., Jonas">`:""}
    <div class="row"><button class="btn" id="keep">Išsaugoti šiame telefone</button><a class="btn ghost" href="tevams.html">Į tėvų puslapį</a></div><p class="hint" id="kh" hidden></p>
-   <p class="tip">Išsaugojus galėsite matyti, kaip vaikui sekasi laikui bėgant. Ataskaita saugoma tik šiame įrenginyje.</p></section>`;
-  document.getElementById("keep").onclick=()=>{const L=U.J(K("gauta"),[]);if(!L.some(x=>x.c===code))L.push({c:code,t:Date.now()});ls.set(K("gauta"),JSON.stringify(L.slice(-30)));const h=document.getElementById("kh");h.textContent="Išsaugota. Ją rasite tėvų puslapyje, skiltyje „Gautos ataskaitos“.";h.hidden=false};
+   <p class="tip">${k?"Išsaugojus vaiko telefonas ir šis telefonas susiejami: kai vaikas atsiųs naują nuorodą ir ją atidarysite, ta pati kortelė atsinaujins pati.":"Išsaugojus galėsite matyti, kaip vaikui sekasi laikui bėgant."} Ataskaita saugoma tik šiame įrenginyje.</p></section>`;
+  document.getElementById("keep").onclick=()=>{const h=document.getElementById("kh");
+    if(k){const o=kids();o[k]=o[k]||{n:"",L:[]};o[k].n=(document.getElementById("kn").value||"").trim()||"Vaikas "+(Object.keys(o).length);setKids(o);addTo(k,code);h.textContent=`Išsaugota ir susieta: „${o[k].n}“. Ją rasite tėvų puslapyje, skiltyje „Gautos ataskaitos“.`}
+    else{const L=U.J(K("gauta"),[]);if(!L.some(x=>x.c===code))L.push({c:code,t:Date.now()});ls.set(K("gauta"),JSON.stringify(L.slice(-30)));h.textContent="Išsaugota. Ją rasite tėvų puslapyje, skiltyje „Gautos ataskaitos“."}
+    h.hidden=false};
   return true}
 
 function gate(){const has=!!ls.get(K("pin"));const log=U.J(K("pinlog"),[]);
@@ -108,8 +119,10 @@ function main(){if(fromLink())return;if(!open)return gate();const P=U.profiles()
   <section class="sec"><h2>Mėnesių apžvalga (iki pusės metų)</h2>${monthly(who)}</section>
 
   <section class="sec"><h2>Gautos ataskaitos (iš vaiko telefono)</h2>
-   <p><b>Kaip tai veikia:</b> vaikas savo telefone atidaro bet kurio dalyko skiltį „Ataskaita“ – ten yra QR kodas. Jūs nuskenuojate jį savo telefono kamera ir pamatote rezultatus. Kode yra tik skaičiai – jokių vardų ar asmens duomenų, niekas niekur nesaugoma, tik jūsų telefone, jei paspausite „Išsaugoti“.</p>
-   ${gauta.length?gauta.slice().reverse().map((g,i)=>`<details class="rcv" ${i===0?"open":""}><summary><b>${esc((U.parseCode(g.c)||{}).date||"")}</b></summary>${received(g.c)}</details>`).join(""):`<p class="tip">Dar negauta nė vienos ataskaitos.</p>`}
+   <p><b>Kaip tai veikia:</b> vaikas pagrindiniame puslapyje paspaudžia „Siųsti tėvams“ ir atsiunčia jums nuorodą (arba parodo QR kodą skiltyje „Ataskaita“). Pirmą kartą paspaudžiate „Išsaugoti“ – telefonai susiejami. Vėliau, kai vaikas atsiųs naują nuorodą ir ją atidarysite, ta pati kortelė atsinaujins pati. Nuorodoje tik skaičiai ir atsitiktinis susiejimo kodas – jokių vardų ar asmens duomenų; viskas saugoma tik jūsų telefone.</p>
+   ${Object.entries(kids()).map(([k,x])=>{const L=x.L.slice().reverse();return`<details class="rcv" open><summary><b>${esc(x.n)}</b> · paskutinė ataskaita ${esc((U.parseCode(L[0]&&L[0].c)||{}).date||"")}</summary>${L[0]?received(L[0].c):""}${L.length>1?`<details class="rcv"><summary>Ankstesnės ataskaitos (${L.length-1})</summary>${L.slice(1).map(g=>`<p><b>${esc((U.parseCode(g.c)||{}).date||"")}</b></p>${received(g.c)}`).join("")}</details>`:""}<button class="btn ghost sm" data-unpair="${esc(k)}">Pašalinti šią kortelę</button></details>`}).join("")}
+   ${gauta.length?gauta.slice().reverse().map((g,i)=>`<details class="rcv" ${i===0&&!Object.keys(kids()).length?"open":""}><summary><b>${esc((U.parseCode(g.c)||{}).date||"")}</b></summary>${received(g.c)}</details>`).join(""):""}
+   ${!gauta.length&&!Object.keys(kids()).length?`<p class="tip">Dar negauta nė vienos ataskaitos.</p>`:""}
   </section>
 
   <section class="sec"><h2>Atsisiųsti ir spausdinti</h2>
@@ -149,6 +162,7 @@ function main(){if(fromLink())return;if(!open)return gate();const P=U.profiles()
   document.getElementById("newpin").onclick=()=>{ls.del(K("pin"));ls.del(K("pinrec"));try{sessionStorage.removeItem(K("tev"))}catch(e){}open=false;gate()};
   document.getElementById("wipe").onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tikrai? Pažanga, užrašai ir vardai bus ištrinti. Spausk dar kartą.";return}
     ls.keys().filter(k=>k.startsWith(NS+"-")&&!/-(pin|pinrec|pinlog)$/.test(k)).forEach(k=>ls.del(k));b.textContent="Ištrinta";msg("dh","Visa pažanga šiame įrenginyje ištrinta.")};
+  app.querySelectorAll("[data-unpair]").forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tikrai pašalinti? Spausk dar kartą";return}const o=kids();delete o[b.dataset.unpair];setKids(o);main()});
 }
 addEventListener("hashchange",main);
 main();
