@@ -125,6 +125,6 @@ function docAtsakymai(D,seed,paperAns){let n=0;const items=pickTest(D,seed,20);
   ${paperAns&&paperAns.length?`<h3>Užduotys ant atskiro lapo</h3>${paperAns.map((a,i)=>`<h4>${i+1}. ${fmt(esc(a[0]))}</h4>${fmt(a[1])}`).join("")}`:""}
   <p>Vertinimas: teisingų atsakymų dalis × 10, suapvalinta.</p></div>`}
 
-const LVN=["Dar per mažai atsakymų","Slenkstinis","Patenkinamas","Pagrindinis","Aukštesnysis"];
+const LVN=["dar nenustatytas (per mažai atsakymų)","patenkinamas dar nepasiektas","patenkinamas","pagrindinis","aukštesnysis"];
 window.UZD={LVN,docSantrauka,mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
 })();
