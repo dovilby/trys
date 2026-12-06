@@ -151,7 +151,7 @@ function docAtsakymai(D,seed,paperAns){let n=0;const M=/^mat/.test(D.key||"");co
   <p>${D.levels?"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (surūšiuok, sujunk, sudėliok) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Pradinėse klasėse pažymiai nerašomi – rezultatą galima išreikšti procentais: surinkti taškai : užduočių skaičius × 100 %.":"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (surūšiuok, sujunk, sudėliok, laiko juosta) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Įvertinimas = surinkti taškai : užduočių skaičius × 10, suapvalinta. Pvz., 17,4 iš 20 → 8,7 → 9."}</p></div>`}
 
 const LVN=["dar nenustatytas (per mažai atsakymų)","patenkinamas dar nepasiektas","patenkinamas","pagrindinis","aukštesnysis"];
-const BUILD={v:"35",d:"2026-12-06 23:22"};
+const BUILD={v:"36",d:"2026-12-07 00:23"};
 /* Versija ir atnaujinimo laikas puslapio apačioje: taip matyti, ar telefonas jau gavo naujausią versiją. */
 function verBar(){if(document.getElementById("verbar"))return;const d=document.createElement("div");d.id="verbar";d.className="verbar";
   d.innerHTML=`Versija ${BUILD.v} · atnaujinta ${BUILD.d} <button type="button" id="verup">Atnaujinti dabar</button>`;document.body.appendChild(d);
@@ -171,5 +171,84 @@ async function checkUpd(){if(!ROOT||document.getElementById("updbar")||Date.now(
 function startUpd(){checkUpd();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpd()});setInterval(checkUpd,1800000)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startUpd);else setTimeout(startUpd,0);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",verBar);else setTimeout(verBar,0);
-window.UZD={BUILD,saveDocs,docsState,KTN,fitHTML,fitEq,testTasks,LVN,docSantrauka,mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
+/*MG-START*/
+/* Matematikos žaidimų užduočių generatoriai. Visi skaičiavimai – sveikaisiais skaičiais, be apvalinimo. */
+const MG=(()=>{
+  const G=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+  const L=(a,b)=>a/G(a,b)*b;
+  const rng=seed=>{let s=(seed>>>0)||1;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}};
+  const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+  const pick=(r,arr)=>arr[Math.floor(r()*arr.length)];
+  const mix=(r,arr)=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  /* trupmena {n,d} → tekstas su {} formatu (rodoma kaip trupmena) */
+  const fr=(n,d)=>`{${n}/${d}}`;
+  const mixedOf=(n,d)=>{const g=G(n,d);n/=g;d/=g;return{w:Math.floor(n/d),n:n%d,d}};
+  const mixedStr=m=>m.n===0?String(m.w):m.w?`{${m.w} ${m.n}/${m.d}}`:fr(m.n,m.d);
+  /* proper, nesuprastinama trupmena a/b */
+  const properFr=(r,b)=>{let a;do{a=ri(r,1,b-1)}while(G(a,b)!==1);return a};
+
+  /* 1. Žingsnis po žingsnio: a/b ± c/d */
+  const DEN=[2,3,4,5,6,8,9,10,12];
+  function stepTask(r,op){for(let k=0;k<1000;k++){let b=pick(r,DEN),d=pick(r,DEN);if(b===d)continue;const Lc=L(b,d);if(Lc>36)continue;let a=properFr(r,b),c=properFr(r,d);
+      if(op==="-"){if(a*d===c*b)continue;if(a*d<c*b)[a,b,c,d]=[c,d,a,b]}
+      const k1=Lc/b,k2=Lc/d,n1=a*k1,n2=c*k2,s=op==="+"?n1+n2:n1-n2;return{a,b,c,d,op,L:Lc,k1,k2,n1,n2,s,ans:mixedOf(s,Lc)}}
+    throw new Error("stepTask")}
+  function stepRound(seed){const r=rng(seed);return["+","+","-","+","-"].map(op=>stepTask(r,op))}
+
+  /* 2. Picų kepykla: a/b ± c/d, atsakymas nuspalvinamas skritulyje, padalytame į L dalių (L ≤ 12) */
+  const PP=[[2,3],[2,4],[2,5],[2,6],[3,4],[3,6],[4,6],[3,12],[4,12],[6,12],[2,12],[4,8],[2,8]];
+  function pizzaTask(r,op){for(let k=0;k<500;k++){let[b,d]=pick(r,PP);if(r()<.5)[b,d]=[d,b];const Lc=L(b,d);if(Lc>12)continue;const a=properFr(r,b),c=properFr(r,d);
+      const n1=a*Lc/b,n2=c*Lc/d,s=op==="+"?n1+n2:n1-n2;if(s<=0||s>Lc)continue;return{a,b,c,d,op,L:Lc,n1,n2,s}}
+    return{a:1,b:2,c:1,d:3,op:"+",L:6,n1:3,n2:2,s:5}}
+  function pizzaRound(seed){const r=rng(seed);return["+","+","-","+","-","+"].map(op=>pizzaTask(r,op))}
+
+  /* 3. Skaičių tiesė: padėk trupmeną į vietą. parts – į kiek dalių padalytas vienetas, max – iki kiek tiesė */
+  function lineRound(seed){const r=rng(seed);const out=[];
+    const add=(n,d,parts,max)=>out.push({n,d,parts,max,tick:n*parts/d});
+    for(let i=0;i<3;i++){const d=pick(r,[2,3,4,5,6,8,10]);add(properFr(r,d),d,d,1)}
+    for(let i=0;i<3;i++){for(let k=0;k<100;k++){const d=pick(r,[2,3,4,6]),m=pick(r,[2,3]);if(d*m>12)continue;add(properFr(r,d),d,d*m,1);break}}
+    for(let i=0;i<2;i++){const d=pick(r,[2,3,4,5,6]);let n;do{n=ri(r,d+1,2*d-1)}while(G(n,d)!==1);add(n,d,d,2)}
+    return out}
+
+  /* 4. Svarstyklės (3 kl.): lygtys su vienu nežinomuoju */
+  const LET=["x","y","a","c","t"];
+  function eqTask(r,type,hard){const v=pick(r,LET),M=hard?900:90;let s,x,rule,how;
+    if(type==="dem"){const sum=ri(r,hard?200:20,hard?999:99);const a=ri(r,hard?50:3,sum-(hard?20:2));x=sum-a;s=r()<.5?`${v} + ${a} = ${sum}`:`${a} + ${v} = ${sum}`;rule="Nežinomas dėmuo = suma − žinomas dėmuo";how=`${v} = ${sum} − ${a}`}
+    else if(type==="tur"){x=ri(r,hard?200:20,hard?999:99);const a=ri(r,hard?10:2,x-1);s=`${v} − ${a} = ${x-a}`;rule="Nežinomas turinys = skirtumas + atėminys";how=`${v} = ${x-a} + ${a}`}
+    else if(type==="ate"){const tur=ri(r,hard?200:20,hard?999:99);x=ri(r,1,tur-1);s=`${tur} − ${v} = ${tur-x}`;rule="Nežinomas atėminys = turinys − skirtumas";how=`${v} = ${tur} − ${tur-x}`}
+    else if(type==="dau"){x=ri(r,2,10);const a=ri(r,2,10);s=r()<.5?`${a} · ${v} = ${a*x}`:`${v} · ${a} = ${a*x}`;rule="Nežinomas daugiklis = sandauga : žinomas daugiklis";how=`${v} = ${a*x} : ${a}`}
+    else if(type==="dal"){const a=ri(r,2,10),q=ri(r,2,10);x=a*q;s=`${v} : ${a} = ${q}`;rule="Nežinomas dalinys = dalmuo · daliklis";how=`${v} = ${q} · ${a}`}
+    else{x=ri(r,2,10);const q=ri(r,2,10);const D=x*q;s=`${D} : ${v} = ${q}`;rule="Nežinomas daliklis = dalinys : dalmuo";how=`${v} = ${D} : ${q}`}
+    return{type,v,s,x,rule,how}}
+  function eqRound(seed,hard){const r=rng(seed);return mix(r,["dem","dem","tur","ate","dau","dal","dlk","dem"]).map(t=>eqTask(r,t,hard))}
+  /* lygties kairės ir dešinės pusių reikšmė su spėjimu g (svarstyklių pakrypimui) */
+  function eqSides(t,g){const m=t.s.split(" = ");const right=+m[1];const e=m[0].split(" ");const val=x=>x===t.v?g:+x;const A=val(e[0]),B=val(e[2]),o=e[1];
+    const left=o==="+"?A+B:o==="−"?A-B:o==="·"?A*B:A/B;return[left,right]}
+
+  /* 5. Greitukai: trumpi klausimai su 4 atsakymais. Atsakymai – tekstai su {} trupmenomis; val – reikšmė palyginimui */
+  const uniq=(r,correct,cands,val)=>{const seen=new Set([val(correct)]),out=[correct];for(const c of cands){if(out.length===4)break;if(c==null)continue;const k=val(c);if(k==null||seen.has(k))continue;seen.add(k);out.push(c)}return out.length===4?mix(r,out):null};
+  const fval=s=>{const m=/^\{(?:(\d+) )?(\d+)\/(\d+)\}$/.exec(s);if(m){const w=+(m[1]||0),n=+m[2],d=+m[3];if(d<=0)return null;const N=w*d+n,g=G(N,d);return(N/g)+"/"+(d/g)}if(/^\d+$/.test(s))return s+"/1";return null};
+  function quick5(r){for(let k=0;k<200;k++){const t=ri(r,0,5);let q,c,cand,val=fval;
+    if(t===0){const a=pick(r,[2,3,4,5,6,8,9,10,12]),b=pick(r,[2,3,4,5,6,8,9,10,12]);if(a===b)continue;const m=L(a,b);q=`MBK(${a}, ${b}) = ?`;c=String(m);cand=[String(a*b),String(m*2),String(Math.max(a,b)),String(m+Math.min(a,b)),String(m/2%1?m+a:m/2)];val=s=>s}
+    else if(t===1){const d=pick(r,[3,4,5,6,7,8,9]),n=properFr(r,d),g=pick(r,[2,3,4,5]);q=`Suprastink: ${fr(n*g,d*g)}`;c=fr(n,d);cand=[fr(n,d*g),fr(n*g,d),fr(n+1,d),fr(n,d+1),fr(Math.max(1,n-1),d)]}
+    else if(t===2){const d=pick(r,[3,4,5,6,7,8]),w=ri(r,1,5),n=properFr(r,d);q=`Paversk netaisyklingąja trupmena: {${w} ${n}/${d}}`;c=fr(w*d+n,d);cand=[fr(w*n+d,d),fr(w*d,d+n),fr(w+n,d),fr(w*d-n,d),fr(w*d+n+1,d)]}
+    else if(t===3){const d=pick(r,[3,4,5,6,7,8]),w=ri(r,1,5),n=properFr(r,d),N=w*d+n;q=`Išskirk sveikąją dalį: ${fr(N,d)}`;c=`{${w} ${n}/${d}}`;cand=[`{${w} ${n===1?2:n-1}/${d}}`,`{${w+1} ${n}/${d}}`,w>1?`{${w-1} ${n}/${d}}`:null,w<d&&n!==w?`{${n} ${w}/${d}}`:null,`{${w} ${n}/${d+1}}`]}
+    else if(t===4){const d=pick(r,[5,6,7,8,9,10,11,12]),a=ri(r,1,d-2),b=ri(r,1,d-1-a),op=r()<.5?"+":"−";if(op==="−"&&a===b)continue;const[x,y]=op==="−"&&a<b?[b,a]:[a,b];const s=op==="+"?x+y:x-y;q=`${fr(x,d)} ${op} ${fr(y,d)} = ?`;c=mixedStr(mixedOf(s,d));cand=[fr(s,2*d),fr(op==="+"?Math.abs(x-y)||s+2:x+y,d),fr(s+1,d),fr(Math.max(1,s-1),d),fr(x*y,d)]}
+    else{const d=pick(r,[3,4,5,7,8,9]),n=properFr(r,d),m=ri(r,2,5);q=`${m} · ${fr(n,d)} = ?`;c=mixedStr(mixedOf(m*n,d));cand=[fr(m*n,m*d),fr(n,m*d),fr(m+n,d),fr(m*n+1,d),fr(m*n,d+m)]}
+    const o=uniq(r,c,cand,val);if(o)return{q,a:c,o}}
+    return{q:"MBK(2, 3) = ?",a:"6",o:["6","5","12","3"]}}
+  function quick3(r){for(let k=0;k<200;k++){const t=ri(r,0,4);let q,c,cand;
+    if(t===0){const a=ri(r,2,10),b=ri(r,2,10);q=`${a} · ${b} = ?`;c=a*b;cand=[a*b+a,a*b-b,a+b,a*(b+1)+1,a*b+10]}
+    else if(t===1){const a=ri(r,2,10),b=ri(r,2,10);q=`${a*b} : ${a} = ?`;c=b;cand=[b+1,b-1,a,b+2,a*b-a]}
+    else if(t===2){const v=pick(r,LET),a=ri(r,5,60),x=ri(r,2,40),op=r()<.5?"+":"−";if(op==="−"&&x<=a)continue;q=`Kai ${v} = ${x}, ${v} ${op} ${a} = ?`;c=op==="+"?x+a:x-a;cand=[op==="+"?x-a:x+a,c+10,c-1,c+1,c-10]}
+    else if(t===3){const v=pick(r,LET),a=ri(r,5,60),s=ri(r,a+2,a+60);q=`${v} + ${a} = ${s}. ${v} = ?`;c=s-a;cand=[s+a,c+1,c-1,c+10,a]}
+    else{const a=ri(r,2,30),b=ri(r,2,9),c2=ri(r,2,9);q=`${a} + ${b} · ${c2} = ?`;c=a+b*c2;cand=[(a+b)*c2,a+b+c2,c+1,c-1,a*b+c2]}
+    if(cand.some(x=>x<0))cand=cand.filter(x=>x>=0);
+    const o=uniq(r,String(c),cand.map(String),s=>s);if(o)return{q,a:String(c),o}}
+    return{q:"2 · 3 = ?",a:"6",o:["6","5","8","9"]}}
+
+  return{G,L,rng,mixedOf,mixedStr,fr,stepRound,pizzaRound,lineRound,eqRound,eqSides,quick5,quick3,fval}})();
+/*MG-END*/
+
+window.UZD={MG,BUILD,saveDocs,docsState,KTN,fitHTML,fitEq,testTasks,LVN,docSantrauka,mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
 })();

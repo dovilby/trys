@@ -237,7 +237,7 @@ function foot(keys,next){const s=stat(keys),w=wrongKeys(keys);
 
 const TCOL=["#2563c9","#0f766e","#b45309","#9d2a8a","#6d28d9","#15803d","#be123c","#0e7490"],tcol=i=>TCOL[i%TCOL.length];
 const GRP=[["mok","Mokausi"],["zai","Žaidžiu"],["pas","Pasitikrinu"]];
-const views=()=>{const due=dueKeys().filter(k=>!S.a["rv-"+k]).length;return[["atmintine","Atmintinė","mok"],...D.topics.map((t,i)=>[t.id,(i+1)+". "+(t.s||t.n),"mok"]),["kartoti","Kartoti"+(due?` (${due})`:""),"mok"],["lapas","Ant lapo","mok"],["uzrasai","Užrašai","mok"],...(D.cards&&D.cards.length?[["korteles","Kortelės","zai"]]:[]),...(D.pairs?[["poros","Rask porą","zai"]]:[]),["kalnas","Kopimas į viršūnę","zai"],...(D.timeline?[["laikas","Laiko juosta","zai"]]:[]),["diag","Ką jau moku?","pas"],["mix","Mišrus testas","pas"],["kontrolinis","Kontrolinis","pas"],["zenkliukai","Mano kelias","pas"],["ataskaita","Ataskaita","pas"]]};
+const views=()=>{const due=dueKeys().filter(k=>!S.a["rv-"+k]).length;return[["atmintine","Atmintinė","mok"],...D.topics.map((t,i)=>[t.id,(i+1)+". "+(t.s||t.n),"mok"]),["kartoti","Kartoti"+(due?` (${due})`:""),"mok"],["lapas","Ant lapo","mok"],["uzrasai","Užrašai","mok"],...(D.cards&&D.cards.length?[["korteles","Kortelės","zai"]]:[]),...(D.pairs?[["poros","Rask porą","zai"]]:[]),["kalnas","Kopimas į viršūnę","zai"],...mgOn().map(x=>[x,MGL[x],"zai"]),...(D.timeline?[["laikas","Laiko juosta","zai"]]:[]),["diag","Ką jau moku?","pas"],["mix","Mišrus testas","pas"],["kontrolinis","Kontrolinis","pas"],["zenkliukai","Mano kelias","pas"],["ataskaita","Ataskaita","pas"]]};
 const nextOf=id=>{const ti=D.topics.findIndex(t=>t.id===id);return ti>=0&&ti<D.topics.length-1?D.topics[ti+1].id:"kontrolinis"};
 const LGK=NS+"-lg-"+PX+D.key;let LG={};try{LG=JSON.parse(ls.get(LGK))||{}}catch(e){}
 
@@ -471,6 +471,149 @@ function newBadges(){const on=badges().filter(b=>b[2]).map(b=>b[0].replace(/ ★
   if(!S.bd){S.bd=on;save();return}const nw=on.filter(x=>!S.bd.includes(x));if(!nw.length)return;S.bd=[...new Set([...S.bd,...on])];save();
   const html=`<div class="newbd" role="status"><b>🏅 Naujas ženkliukas!</b> <span>${esc(nw.map(x=>x.replace(/\*$/," ★")).join(", "))}</span> <a href="#zenkliukai">Mano kelias</a></div>`;
   const tg=(LASTKEY&&app.querySelector(`[data-key="${LASTKEY}"]`))||app.querySelector(".fcbtn");if(tg)tg.insertAdjacentHTML("afterend",html);else app.insertAdjacentHTML("afterbegin",html)}
+/* ===== Matematikos žaidimai (generatoriai – U.MG, core.js) ===== */
+const MG=U.MG,MGL={zingsniai:"Žingsnis po žingsnio",picos:"Picų kepykla",tiese:"Skaičių tiesė",svarstykles:"Svarstyklės",greitukai:"Greitukai"};
+const mgOn=()=>Array.isArray(D.mg)?D.mg.filter(x=>MGL[x]):[];
+const mgS=()=>{S.mg=S.mg&&typeof S.mg==="object"?S.mg:{};return S.mg};
+const newSeed=()=>(Date.now()%2147483647)||7;
+const frH=(n,d)=>F(MG.fr(n,d)),opH=o=>o==="-"?"−":"+";
+const mgHead=(t,txt,i,n,sc)=>`<h2>${esc(t)}</h2><p>${txt}</p><div class="pgbar"><span>Užduotis <b>${Math.min(i+1,n)}</b> iš ${n}</span><span>Teisingai be pagalbos: <b>${sc}</b></span></div>`;
+const mgEnd=(sc,n,act)=>`<div class="ktend ${sc===n?"ok":""}"><b>${sc===n?"Puiku! Visos užduotys išspręstos be pagalbos.":sc>=n-1?"Labai gerai!":"Gera pradžia – pabandyk dar kartą!"}</b><span>Be pagalbos: ${sc} iš ${n}.</span><div class="row"><button class="btn" data-mg="${act}">↻ Naujos užduotys</button></div></div>`;
+const lygDal=n=>n%10===1&&n%100!==11?"lygią dalį":n%10>=2&&n%10<=9&&!(n%100>10&&n%100<20)?"lygias dalis":"lygių dalių";
+let MGFOC=false;
+const mgInp=(id,w)=>`<input class="mgi" id="${id}" inputmode="numeric" maxlength="4" autocomplete="off" style="${w?`width:${w}px`:""}" aria-label="Atsakymas">`;
+const mgVal=id=>{const e=document.getElementById(id);return e?e.value.trim():""};
+const mgNum=id=>{const v=mgVal(id);return/^\d+$/.test(v)?+v:null};
+function mgHint(msg,bad,silent){const h=document.getElementById("mgh");if(h){h.innerHTML=msg;h.hidden=false;h.className="mgh "+(bad?"no":"info")}if(!silent)tone(!bad)}
+const mgMult=(n,upto)=>{const a=[];for(let k=n;k<=upto;k+=n)a.push(k);return a.join(", ")};
+
+/* 1. Žingsnis po žingsnio */
+function mgZ(){const st=mgS();if(!st.z||!Array.isArray(st.z.r))st.z={seed:newSeed(),i:0,step:0,tries:0,sc:0,help:false,shown:[]},st.z.r=MG.stepRound(st.z.seed),save();const Z=st.z,N=Z.r.length;
+  const head=mgHead("Žingsnis po žingsnio","Sudėk arba atimk trupmenas po vieną žingsnį. Kiekvienas žingsnis tikrinamas atskirai, o suklydus gausi užuominą.",Z.i,N,Z.sc);
+  if(Z.i>=N)return head+mgEnd(Z.sc,N,"znew");
+  const t=Z.r[Z.i],o=opH(t.op),A=frH(t.a,t.b),C=frH(t.c,t.d),done=Z.step;
+  const ans=t.ans,ansH=F(MG.mixedStr(ans));
+  const rows=[
+    [`Rask mažiausią bendrąjį vardiklį: <b>MBK(${t.b}, ${t.d})</b> = ${mgInp("z0",70)}`,`Mažiausias bendrasis vardiklis: MBK(${t.b}, ${t.d}) = <b>${t.L}</b>`],
+    [`Iš kiek reikia padauginti kiekvienos trupmenos skaitiklį ir vardiklį?<div class="mgr">${A}: dauginsime iš ${mgInp("z1a",60)}</div><div class="mgr">${C}: dauginsime iš ${mgInp("z1b",60)}</div>`,`Papildomi daugikliai: ${A} – dauginame iš <b>${t.k1}</b>, ${C} – iš <b>${t.k2}</b>`],
+    [`Subendravardiklink: padaugink kiekvieną skaitiklį iš jo papildomo daugiklio.<div class="mgr">${A} = <span class="mgf">${mgInp("z2a",60)}<i>${t.L}</i></span></div><div class="mgr">${C} = <span class="mgf">${mgInp("z2b",60)}<i>${t.L}</i></span></div>`,`${A} = ${frH(t.n1,t.L)}, ${C} = ${frH(t.n2,t.L)}`],
+    [`${t.op==="+"?"Sudėk":"Atimk"} skaitiklius, vardiklis lieka tas pats:<div class="mgr">${frH(t.n1,t.L)} ${o} ${frH(t.n2,t.L)} = <span class="mgf">${mgInp("z3",60)}<i>${t.L}</i></span></div>`,`${frH(t.n1,t.L)} ${o} ${frH(t.n2,t.L)} = ${frH(t.s,t.L)}`],
+    [`Užrašyk atsakymą: suprastink ir, jei reikia, išskirk sveikąją dalį. Jei nieko keisti nereikia, perrašyk tą pačią trupmeną.<div class="mgr">${frH(t.s,t.L)} = <span class="frin mgfin"><input class="fw mgi" id="z4w" inputmode="numeric" aria-label="Sveikoji dalis"><span class="ff"><input class="mgi" id="z4n" inputmode="numeric" aria-label="Skaitiklis"><input class="mgi" id="z4d" inputmode="numeric" aria-label="Vardiklis"></span></span></div><p class="tip">Sveikoji dalis – kairėje. Jei jos nėra, kairįjį langelį palik tuščią.</p>`,`Atsakymas: ${frH(t.s,t.L)}${t.s/G(t.s,t.L)!==t.s||t.s>=t.L?` = ${ansH}`:""}`]];
+  const body=`<div class="mgcard"><div class="mgprob">${A} ${o} ${C} = ?</div><ol class="mgsteps">${rows.map(([q,a],k)=>k<done?((Z.shown||[]).includes(k)?`<li class="ok shown"><span class="mgsh">Teisingas atsakymas:</span> ${a}</li>`:`<li class="ok"><span class="mgck">✓</span>${a}</li>`):k===done?`<li class="cur">${q}<div class="row"><button class="btn sm" data-mg="zchk">Tikrinti</button></div><p id="mgh" class="mgh" hidden></p></li>`:`<li class="todo">${["Mažiausias bendrasis vardiklis","Papildomi daugikliai","Subendravardiklinimas","Sudėtis arba atimtis","Atsakymas"][k]}</li>`).join("")}</ol>
+  ${done>=5?`<p class="done-msg">${Z.help?"Išspręsta su pagalba – kitą kartą pavyks be pagalbos!":"Puiku! Išspręsta be klaidų."} ${A} ${o} ${C} = ${ansH}</p><div class="row"><button class="btn" data-mg="znext">${Z.i+1<N?"Kita užduotis →":"Baigti"}</button></div>`:""}</div>`;
+  return head+body+`<div class="row"><button class="btn ghost sm" data-mg="znew">↻ Naujos užduotys</button></div>`}
+const G=MG.G;
+function mgZcheck(){const Z=mgS().z,t=Z.r[Z.i],s=Z.step;let ok=false,msg="";
+  const fail=(m1,m2)=>{Z.tries++;Z.help=true;save();if(Z.tries>=3){Z.shown=Z.shown||[];Z.shown.push(Z.step);Z.step++;Z.tries=0;MGFOC=true;save();rer();return}mgHint(Z.tries===1?m1:m2,true)};
+  if(s===0){const v=mgNum("z0");if(v==null)return mgHint("Įrašyk skaičių.",true);ok=v===t.L;
+    if(!ok)return fail(`Ne. MBK – mažiausias skaičius, kuris dalijasi ir iš ${t.b}, ir iš ${t.d}.`,`Ne. ${t.b} kartotiniai: ${mgMult(t.b,t.L)}. ${t.d} kartotiniai: ${mgMult(t.d,t.L)}. Kuris mažiausias yra abiejuose sąrašuose?`)}
+  else if(s===1){const a=mgNum("z1a"),b=mgNum("z1b");if(a==null||b==null)return mgHint("Įrašyk abu skaičius.",true);ok=a===t.k1&&b===t.k2;
+    if(!ok)return fail(`Ne. Pagalvok: iš kiek padauginus ${t.b} gausi ${t.L}? O ${t.d}?`,`Ne. ${t.L} : ${t.b} = ${t.k1}, o ${t.L} : ${t.d} = ${t.k2}.`)}
+  else if(s===2){const a=mgNum("z2a"),b=mgNum("z2b");if(a==null||b==null)return mgHint("Įrašyk abu skaitiklius.",true);ok=a===t.n1&&b===t.n2;
+    if(!ok)return fail(`Ne. Skaitiklį padaugink iš to paties skaičiaus kaip ir vardiklį: ${t.a} · ${t.k1} ir ${t.c} · ${t.k2}.`,`Ne. ${t.a} · ${t.k1} = ${t.n1}, ${t.c} · ${t.k2} = ${t.n2}.`)}
+  else if(s===3){const a=mgNum("z3");if(a==null)return mgHint("Įrašyk skaitiklį.",true);ok=a===t.s;
+    if(!ok)return fail(`Ne. ${t.op==="+"?"Sudėk":"Atimk"} tik skaitiklius: ${t.n1} ${opH(t.op)} ${t.n2}.`,`Ne. ${t.n1} ${opH(t.op)} ${t.n2} = ${t.s}.`)}
+  else if(s===4){const w=mgVal("z4w"),n=mgVal("z4n"),d=mgVal("z4d");if(![w,n,d].every(x=>x===""||/^\d+$/.test(x))||(!w&&!n))return mgHint("Įrašyk atsakymą skaičiais.",true);
+    if((n===""&&d!=="")||(n!==""&&d===""))return mgHint("Įrašyk ir skaitiklį, ir vardiklį.",true);if(d!==""&&+d===0)return mgHint("Vardiklis negali būti 0.",true);
+    const W=+(w||0),N=+(n||0),Dd=+(d||1),val=W*Dd+N;const same=val*t.L===t.s*Dd;
+    if(same){const a=t.ans;if(N===a.n&&(a.n===0||Dd===a.d)&&W===a.w){ok=true}
+      else if(N>=Dd&&N>0)return mgHint(`Reikšmė teisinga, bet dar išskirk sveikąją dalį: ${N} : ${Dd} = ${Math.floor(N/Dd)} (liekana ${N%Dd}).`,false,true);
+      else return mgHint(`Reikšmė teisinga, bet trupmeną dar galima suprastinti: skaitiklį ir vardiklį padalyk iš ${G(N,Dd)}.`,false,true)}
+    if(!ok){const red=G(t.s,t.L)>1,imp=t.s>=t.L;return fail(imp?`Ne. Skaitiklis ${t.s} didesnis už vardiklį ${t.L}, todėl išskirk sveikąją dalį: ${t.s} : ${t.L}.${red?" Paskui suprastink.":""}`:red?`Ne. Skaitiklį ir vardiklį padalyk iš to paties skaičiaus – iš ${G(t.s,t.L)}.`:`Ne. Šios trupmenos keisti nereikia – ji jau suprastinta. Perrašyk ją: skaitiklis ${t.s}, vardiklis ${t.L}.`,`Ne. Teisingas atsakymas – ${F(MG.mixedStr(t.ans))}.`)}}
+  if(ok){tone(true);Z.step++;Z.tries=0;if(Z.step>=5&&!Z.help)Z.sc++;MGFOC=true;save();rer()}}
+
+/* 2. Picų kepykla */
+function pieTap(Lc,sel,done,res){const r=86,c=90;let s="";for(let i=0;i<Lc;i++){const a0=-Math.PI/2+i*2*Math.PI/Lc,a1=a0+2*Math.PI/Lc;const x0=c+r*Math.cos(a0),y0=c+r*Math.sin(a0),x1=c+r*Math.cos(a1),y1=c+r*Math.sin(a1);const on=sel.includes(i);
+  s+=`<path class="ps ${on?"on":""}" ${done?"":`data-mg="ptap" data-i="${i}" role="button" tabindex="0" aria-pressed="${on}" aria-label="Dalis ${i+1}"`} d="M${c},${c} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z"/>`}
+  return`<svg class="pietap ${res||""}" viewBox="0 0 180 180" width="200" height="200">${s}</svg>`}
+function mgP(){const st=mgS();if(!st.p||!Array.isArray(st.p.r))st.p={seed:newSeed(),i:0,sel:[],tries:0,sc:0,res:null},st.p.r=MG.pizzaRound(st.p.seed),save();const P=st.p,N=P.r.length;
+  const head=mgHead("Picų kepykla","Pažiūrėk į picas ir nuspalvink atsakymą: paliesk tiek dalių, kiek reikia. Dar kartą palietus – spalva nuimama.",P.i,N,P.sc);
+  if(P.i>=N)return head+mgEnd(P.sc,N,"pnew");
+  const t=P.r[P.i],o=opH(t.op),done=P.res==="ok"||P.res==="shown";const g=G(t.s,t.L);
+  const story=t.op==="+"?`Ant stalo buvo ${frH(t.a,t.b)} vienos picos ir dar ${frH(t.c,t.d)} kitos tokios pačios picos. Kiek picos iš viso?`:`Buvo ${frH(t.a,t.b)} picos. Vaikai suvalgė ${frH(t.c,t.d)} picos. Kiek picos liko?`;
+  return head+`<div class="mgcard"><p class="mgstory">${story}</p><div class="mgprob">${frH(t.a,t.b)} ${o} ${frH(t.c,t.d)} = ?</div>
+  <div class="fig">${U.figHtml({pie:[[t.a,t.b],[t.c,t.d]],ops:[o]}).replace(/^<div class="fig">|<\/div>$/g,"")}</div>
+  <p class="tip">Atsakymo pica padalyta į <b>${t.L}</b> ${lygDal(t.L)}. Nuspalvinta: <b>${P.res==="shown"?t.s:P.sel.length}</b> iš ${t.L}.</p>
+  <div class="pcenter">${pieTap(t.L,done&&P.res==="shown"?[...Array(t.s).keys()]:P.sel,done,done?"ok":"")}</div>
+  ${done?`<p class="done-msg">${P.res==="ok"?"Teisingai!":"Štai teisingas atsakymas."} ${frH(t.a,t.b)} ${o} ${frH(t.c,t.d)} = ${frH(t.n1,t.L)} ${o} ${frH(t.n2,t.L)} = ${frH(t.s,t.L)}${g>1?` = ${F(MG.mixedStr(MG.mixedOf(t.s,t.L)))}`:""}</p><div class="row"><button class="btn" data-mg="pnext">${P.i+1<N?"Kita pica →":"Baigti"}</button></div>`
+  :`<div class="row"><button class="btn" data-mg="pchk">Tikrinti</button><button class="btn ghost sm" data-mg="pclr">Nuimti spalvas</button></div><p id="mgh" class="mgh" hidden></p>`}</div>`+`<div class="row"><button class="btn ghost sm" data-mg="pnew">↻ Naujos picos</button></div>`}
+function mgPcheck(){const P=mgS().p,t=P.r[P.i];if(!P.sel.length)return mgHint("Paliesk picos dalis, kurias nori nuspalvinti.",true);
+  if(P.sel.length===t.s){tone(true);P.res="ok";if(!P.tries)P.sc++;save();rer();return}
+  P.tries++;save();if(P.tries>=3){P.res="shown";save();rer();return}
+  mgHint(P.tries===1?`Ne. Nuspalvinta ${P.sel.length} iš ${t.L}. Pagalvok: ${frH(t.a,t.b)} – kiek tai dalių iš ${t.L}? O ${frH(t.c,t.d)}?`:`Ne. ${t.b===t.L?`${frH(t.a,t.b)} – tai ${t.n1} iš ${t.L}`:`${frH(t.a,t.b)} = ${frH(t.n1,t.L)}`}, ${t.d===t.L?`${frH(t.c,t.d)} – tai ${t.n2} iš ${t.L}`:`${frH(t.c,t.d)} = ${frH(t.n2,t.L)}`}. Kiek dalių bus ${t.op==="+"?"iš viso":"liks"}?`,true)}
+
+/* 3. Skaičių tiesė */
+const dalisW=n=>n%10===1&&n%100!==11?"dalį":n%10>=2&&n%10<=9&&!(n%100>10&&n%100<20)?"dalis":"dalių";
+function lineSvg(t,sel,res){const W=320,x0=22,x1=298,n=t.parts*t.max,sx=i=>x0+(x1-x0)*i/n,sp=(x1-x0)/n;let s=`<line x1="${x0}" y1="40" x2="${x1}" y2="40" class="nl0"/>`;
+  for(let i=0;i<=n;i++){const big=i%t.parts===0;s+=`<line x1="${sx(i)}" y1="${big?26:31}" x2="${sx(i)}" y2="${big?54:49}" class="${big?"nlb":"nls"}"/>`;if(big)s+=`<text x="${sx(i)}" y="74" text-anchor="middle" class="nlt">${i/t.parts}</text>`}
+  for(let i=1;i<n;i++){const cls=res&&i===t.tick?"right":res==="no"&&i===sel?"wrong":i===sel?"sel":"";s+=`<circle cx="${sx(i)}" cy="40" r="${n>10?8:10}" class="nlc ${cls}"/>`;
+    if(!res)s+=`<rect x="${sx(i)-sp/2}" y="0" width="${sp}" height="80" class="nlh" data-mg="ltap" data-i="${i}" role="button" tabindex="0" aria-label="Brūkšnelis ${i}"/>`}
+  return`<svg class="nline" viewBox="0 0 ${W} 80" width="100%" preserveAspectRatio="xMidYMid meet">${s}</svg>`}
+function mgT(){const st=mgS();if(!st.t||!Array.isArray(st.t.r))st.t={seed:newSeed(),i:0,sel:null,res:null,sc:0},st.t.r=MG.lineRound(st.t.seed),save();const T=st.t,N=T.r.length;
+  const head=mgHead("Skaičių tiesė","Paliesk brūkšnelį, kuriame yra trupmena, ir spausk „Tikrinti“.",T.i,N,T.sc);
+  if(T.i>=N)return head+mgEnd(T.sc,N,"tnew");
+  const t=T.r[T.i],m=MG.mixedOf(t.n,t.d);
+  return head+`<div class="mgcard"><div class="mgprob">Kur yra ${frH(t.n,t.d)}?</div><p class="tip">${t.max>1?"Kiekvienas vienetas":"Atkarpa nuo 0 iki 1"} padalyta${t.max>1?"s":""} į <b>${t.parts}</b> ${lygDal(t.parts)}.${t.parts!==t.d?` Atsimink: ${frH(1,t.d)} = ${frH(t.parts/t.d,t.parts)}.`:""}</p>${lineSvg(t,T.sel,T.res)}
+  ${T.res?`<p class="${T.res==="ok"?"done-msg":"mgh no"}">${T.res==="ok"?"Teisingai!":"Ne."} ${frH(t.n,t.d)}${t.parts!==t.d?` = ${frH(t.tick,t.parts)}`:""}${t.n>t.d?` = ${F(MG.mixedStr(m))}`:""}. Nuo 0 į dešinę reikia atskaičiuoti ${t.tick} ${dalisW(t.tick)}.</p><div class="row"><button class="btn" data-mg="tnext">${T.i+1<N?"Kita →":"Baigti"}</button></div>`
+  :`<div class="row"><button class="btn" data-mg="tchk" ${T.sel==null?"disabled":""}>Tikrinti</button></div>`}</div><div class="row"><button class="btn ghost sm" data-mg="tnew">↻ Naujos užduotys</button></div>`}
+
+/* 4. Svarstyklės (3 kl.) */
+function scaleSvg(t,g,res){const sides=g==null?null:MG.eqSides(t,g);const ang=!sides||sides[0]===sides[1]?0:sides[0]>sides[1]?-9:9;const L=t.s.split(" = ");const lt=g==null||res==="ok"?L[0]:L[0].replace(t.v,String(g));
+  return`<svg class="scale ${res||""}" viewBox="0 0 320 190" width="100%"><polygon points="150,180 170,180 160,70" class="sc-st"/><g transform="rotate(${ang} 160 70)"><line x1="40" y1="70" x2="280" y2="70" class="sc-b"/>
+  <line x1="60" y1="70" x2="60" y2="${110}" class="sc-c"/><line x1="260" y1="70" x2="260" y2="110" class="sc-c"/>
+  <g transform="rotate(${-ang} 60 110)"><rect x="5" y="110" width="110" height="38" rx="10" class="sc-p"/><text x="60" y="135" text-anchor="middle" class="sc-t">${esc(lt)}</text></g>
+  <g transform="rotate(${-ang} 260 110)"><rect x="205" y="110" width="110" height="38" rx="10" class="sc-p"/><text x="260" y="135" text-anchor="middle" class="sc-t">${esc(L[1])}</text></g></g></svg>`}
+function mgS4(){const st=mgS();if(!st.s||!Array.isArray(st.s.r))st.s={seed:newSeed(),hard:!!(st.s&&st.s.hard),i:0,tries:0,sc:0,g:null,res:null},st.s.r=MG.eqRound(st.s.seed,st.s.hard),save();const Q=st.s,N=Q.r.length;
+  const head=mgHead("Svarstyklės","Lygtis – kaip svarstyklės: abi pusės turi sverti vienodai. Rask, koks skaičius slepiasi po raide, kad svarstyklės susilygintų.",Q.i,N,Q.sc)+`<div class="row mgmode"><button class="btn sm ${Q.hard?"ghost":""}" data-mg="seasy">Skaičiai iki 100</button><button class="btn sm ${Q.hard?"":"ghost"}" data-mg="shard">Iki 1000</button></div><p class="tip">Sudėties ir atimties lygtyse skaičiai iki 100 arba iki 1000. Daugybos ir dalybos lygtys – iš daugybos lentelės.</p>`;
+  if(Q.i>=N)return head+mgEnd(Q.sc,N,"snew");
+  const t=Q.r[Q.i],done=Q.res==="ok"||Q.res==="shown";
+  return head+`<div class="mgcard"><div class="mgprob">${esc(t.s)}</div>${scaleSvg(t,done?t.x:Q.g,Q.res)}
+  ${done?`<p class="done-msg">${Q.res==="ok"?"Teisingai! Svarstyklės susilygino.":"Štai sprendimas."} ${esc(t.how)} = ${t.x}. Patikrinu: ${esc(t.s.replace(t.v,String(t.x)))} ✓</p><div class="row"><button class="btn" data-mg="snext">${Q.i+1<N?"Kita lygtis →":"Baigti"}</button></div>`
+  :`<div class="mgr"><b>${esc(t.v)}</b> = ${mgInp("s0",90)} <button class="btn sm" data-mg="schk">Tikrinti</button></div><p id="mgh" class="mgh" hidden></p>`}</div><div class="row"><button class="btn ghost sm" data-mg="snew">↻ Naujos lygtys</button></div>`}
+function mgScheck(){const Q=mgS().s,t=Q.r[Q.i];const g=mgNum("s0");if(g==null)return mgHint("Įrašyk skaičių.",true);
+  if(g===t.x){tone(true);Q.res="ok";Q.g=g;if(!Q.tries)Q.sc++;save();rer();return}
+  Q.tries++;Q.g=g;save();if(Q.tries>=3){Q.res="shown";save();rer();return}
+  const[l,r]=MG.eqSides(t,g);const ex=t.s.split(" = ")[0],sub=ex.replace(t.v,String(g)),pp=sub.split(" ");
+  const lv=pp[1]==="−"&&+pp[0]<+pp[2]?`iš ${pp[0]} negalima atimti ${pp[2]} – ${pp[0]===String(g)?"skaičius per mažas":"skaičius per didelis"}`:pp[1]===":"&&+pp[2]===0?`iš 0 dalyti negalima`:Number.isInteger(l)?`${sub} = ${l}`:`${sub} – nesidalija be liekanos`;
+  const sv=document.querySelector(".mgcard svg.scale");if(sv)sv.outerHTML=scaleSvg(t,Number.isFinite(l)?g:null,null);const inp=document.getElementById("s0");if(inp){inp.select();}mgHint(`Ne. Įrašius ${g}: ${esc(lv)}${/negalima/.test(lv)?".":`, o turi būti ${r}.`} ${Q.tries===1?`<br><b>Taisyklė:</b> ${esc(t.rule)}.`:`<br><b>Sprendimas:</b> ${esc(t.how)}.`}`,true)}
+
+/* 5. Greitukai */
+let QK=null,QKT=null;
+function mgQ(){const st=mgS(),best=(st.q&&st.q.best)||0;
+  const head=`<h2>Greitukai</h2><p ${QK&&!QK.over?'hidden':""}>Per 60 sekundžių atsakyk į kuo daugiau klausimų. Spausk teisingą atsakymą. Suklydus parodomas teisingas atsakymas ir einama toliau.</p><div class="pgbar"><span>Rekordas: <b>${best}</b></span>${QK?`<span>Laikas: <b id="qkt">${Math.max(0,Math.ceil((QK.end-Date.now())/1e3))}</b> s</span><span>Teisingai: <b>${QK.ok}</b> iš ${QK.n}</span>`:""}</div>`;
+  if(!QK)return head+`<div class="row"><button class="btn" data-mg="qstart">▶ Pradėti</button></div>`;
+  if(QK.over)return head+`<div class="ktend ${QK.ok>=best&&QK.ok>0?"ok":""}"><b>${QK.newBest?"Naujas rekordas!":"Laikas baigėsi!"}</b><span>Teisingai ${QK.ok} iš ${QK.n}.</span><div class="row"><button class="btn" data-mg="qstart">↻ Žaisti dar kartą</button></div></div>`;
+  const q=QK.q;return head+`<div class="mgcard"><div class="mgprob">${F(q.q)}</div><div class="qkopts">${q.o.map((o,i)=>`<button class="opt ${QK.pick!=null?(o===q.a?"right":i===QK.pick?"wrong":""):""}" data-mg="qans" data-i="${i}" ${QK.pick!=null?"disabled":""}>${F(o)}</button>`).join("")}</div></div>`}
+function qkNext(){QK.q=(D.grade==="3"?MG.quick3:MG.quick5)(QK.r);QK.pick=null}
+function qkStop(){clearInterval(QKT);QKT=null}
+function qkStart(){qkStop();QK={r:MG.rng(newSeed()),ok:0,n:0,end:Date.now()+60000,over:false};qkNext();rer();const mc=app.querySelector(".mgcard");if(mc)mc.scrollIntoView({block:"start"});
+  QKT=setInterval(()=>{if(!QK)return qkStop();const left=Math.ceil((QK.end-Date.now())/1e3),el=document.getElementById("qkt");if(el)el.textContent=Math.max(0,left);
+    if(left<=0&&!QK.over){QK.over=true;qkStop();const st=mgS();st.q=st.q||{};if(QK.ok>(st.q.best||0)){st.q.best=QK.ok;QK.newBest=true}save();if(location.hash.slice(1).split("~")[0]==="greitukai")rer()}},250)}
+addEventListener("hashchange",()=>{if(location.hash.slice(1).split("~")[0]!=="greitukai"){qkStop();QK=null}});
+
+function mgRender(h){const out=h==="zingsniai"?mgZ():h==="picos"?mgP():h==="tiese"?mgT():h==="svarstykles"?mgS4():mgQ();if(MGFOC){MGFOC=false;setTimeout(()=>{const f=[...app.querySelectorAll(".mgi")].find(x=>!x.value);if(f)f.focus({preventScroll:false})},30)}return out}
+app.addEventListener("click",e=>{const b=e.target.closest("[data-mg]");if(!b||b.disabled)return;const a=b.dataset.mg,st=mgS();
+  if(a==="znew"){delete st.z;save();rer();return}
+  if(a==="zchk")return mgZcheck();
+  if(a==="znext"){MGFOC=true;const Z=st.z;Z.i++;Z.step=0;Z.tries=0;Z.help=false;Z.shown=[];save();render();scrollTo(0,0);return}
+  if(a==="pnew"){delete st.p;save();rer();return}
+  if(a==="ptap"){const P=st.p,i=+b.dataset.i,k=P.sel.indexOf(i);if(k>=0)P.sel.splice(k,1);else P.sel.push(i);save();rer();return}
+  if(a==="pclr"){st.p.sel=[];save();rer();return}
+  if(a==="pchk")return mgPcheck();
+  if(a==="pnext"){const P=st.p;P.i++;P.sel=[];P.tries=0;P.res=null;save();render();scrollTo(0,0);return}
+  if(a==="tnew"){delete st.t;save();rer();return}
+  if(a==="ltap"){st.t.sel=+b.dataset.i;save();rer();return}
+  if(a==="tchk"){const T=st.t,t=T.r[T.i];if(T.sel==null)return;T.res=T.sel===t.tick?"ok":"no";if(T.res==="ok")T.sc++;tone(T.res==="ok");save();rer();return}
+  if(a==="tnext"){const T=st.t;T.i++;T.sel=null;T.res=null;save();render();scrollTo(0,0);return}
+  if(a==="snew"){const hard=!!(st.s&&st.s.hard);delete st.s;st.s={hard};save();rer();return}
+  if(a==="seasy"||a==="shard"){delete st.s;st.s={hard:a==="shard"};save();rer();return}
+  if(a==="schk")return mgScheck();
+  if(a==="snext"){MGFOC=true;const Q=st.s;Q.i++;Q.tries=0;Q.g=null;Q.res=null;save();render();scrollTo(0,0);return}
+  if(a==="qstart")return qkStart();
+  if(a==="qans"){if(!QK||QK.over||QK.pick!=null)return;const i=+b.dataset.i,ok=QK.q.o[i]===QK.q.a;QK.n++;if(ok)QK.ok++;QK.pick=i;tone(ok);rer();setTimeout(()=>{if(!QK||QK.over)return;qkNext();if(location.hash.slice(1).split("~")[0]==="greitukai")rer()},ok?350:1100);return}});
+app.addEventListener("keydown",e=>{const g=e.target.closest&&e.target.closest("[data-mg]");if(g&&g.tagName!=="BUTTON"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();g.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
+  if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("mgi")){e.preventDefault();const c=e.target.closest(".mgcard");const all=c?[...c.querySelectorAll(".mgi")]:[];const nx=all.find(x=>!x.value&&x!==e.target&&all.indexOf(x)>all.indexOf(e.target));if(nx){nx.focus();return}const btn=c&&c.querySelector('[data-mg="zchk"],[data-mg="schk"]');if(btn)btn.click()}});
+
 function render(){let [h,anc]=location.hash.slice(1).split("~");const V=views();if(!V.some(v=>v[0]===h))h="atmintine";
   const cg=(V.find(v=>v[0]===h)||V[0])[2];LG[cg]=h;ls.set(LGK,JSON.stringify(LG));
   nav.innerHTML=`<div class="grp" role="group" aria-label="Skiltys">${GRP.map(([g,l])=>`<button type="button" class="gb ${g===cg?"on":""}" data-g="${g}" aria-pressed="${g===cg}">${l}</button>`).join("")}</div><div class="chipsrow">`+V.map(([id,l,g])=>{const tx=D.topics.findIndex(t=>t.id===id);return`<a href="#${id}" class="${g!==cg?"og":""} ${id==="lapas"?"paper":""} ${id==="kartoti"&&l!=="Kartoti"?"due":""} ${id==="kontrolinis"?"kt":""} ${tx>=0?"tp":""}" ${tx>=0?`style="--tc:${tcol(tx)}"`:""} ${id===h?'aria-current="page"':""}>${esc(l)}</a>`}).join("")+`</div>`;
@@ -478,7 +621,7 @@ function render(){let [h,anc]=location.hash.slice(1).split("~");const V=views();
   const ti=D.topics.findIndex(t=>t.id===h);
   clearInterval(TIMER);
   ls.set(SK,JSON.stringify(summary()));
-  app.innerHTML=h==="atmintine"?memo():h==="diag"?diag():h==="korteles"?korteles():h==="zenkliukai"?zenkliukai():h==="poros"?poros():h==="kalnas"?kalnas():h==="laikas"?laikas():h==="mix"?mix():h==="kontrolinis"?kontrolinis():h==="kartoti"?rep():h==="lapas"?paper():h==="uzrasai"?notes():h==="ataskaita"?report():topic(ti);
+  app.innerHTML=MGL[h]&&mgOn().includes(h)?mgRender(h):h==="atmintine"?memo():h==="diag"?diag():h==="korteles"?korteles():h==="zenkliukai"?zenkliukai():h==="poros"?poros():h==="kalnas"?kalnas():h==="laikas"?laikas():h==="mix"?mix():h==="kontrolinis"?kontrolinis():h==="kartoti"?rep():h==="lapas"?paper():h==="uzrasai"?notes():h==="ataskaita"?report():topic(ti);
   U.fitEq(app);padInit();
   if(h==="kontrolinis"&&S.kt&&S.kt.items&&!S.kt.done)TIMER=setInterval(()=>{const el=document.getElementById("ktt");if(el)el.textContent=mmss(Math.round((Date.now()-S.kt.t0)/1e3))},1000);
   const r=summary();ls.set(SK,JSON.stringify(r));
