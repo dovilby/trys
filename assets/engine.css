@@ -326,3 +326,4 @@ textarea[readonly]{background:var(--soft)}
 .study{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0 16px}.study h3{margin:0 0 4px}
 .mbox{background:var(--card);border:2px dashed var(--acc);border-radius:14px;padding:10px 14px;margin:12px 0;display:grid;gap:6px;justify-items:start}.mbox span{font-size:15px}
 .prule{border:1px solid #999;border-radius:8px;padding:4px 10px;margin:4px 0 8px;font-size:12.5px}.prule ul{margin:2px 0;padding-left:18px}
+.ktchg{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.ktchg .tip{margin:0}

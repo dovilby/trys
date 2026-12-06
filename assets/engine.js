@@ -142,7 +142,7 @@ function body(t,key,o){
   const sayQ=t.say||(t.s&&canSay(t.s)?t.s:(t.q&&canSay(t.q)?t.q:""));
   /* paaiškinimas nekartoja to, kas jau pasakyta */
   let w=t.w||"";if(fb&&w&&norm(fb).includes(norm(w)))w="";if(fb&&w&&norm(w).includes(norm(fb.replace(/^Teisingai:\s*/,""))))fb="";
-  const fbh=show?`<p class="fb"><b>${ok?(k==="open"?"Puiku!":"Teisingai!"):"Ne."}</b> ${F(fb)} ${F(w)}</p>${!ok?refHtml(t,o.ti):""}`:(ex&&done?`<p class="tip">Atsakyta. Rezultatą pamatysi baigęs kontrolinį.</p>`:"");
+  const fbh=show?`<p class="fb"><b>${ok?(k==="open"?"Puiku!":"Teisingai!"):"Ne."}</b> ${F(fb)} ${F(w)}</p>${!ok?refHtml(t,o.ti):""}`:(ex&&done?`<div class="ktchg"><p class="tip">Atsakyta. Rezultatą pamatysi baigęs kontrolinį.</p><button class="btn ghost sm" data-act="ktchg">✎ Pakeisti atsakymą</button></div>`:"");
   const hnt=t.hint&&!done&&!ex?(S.t[key+"-h"]?`<p class="uzu"><b>Užuomina:</b> ${F(t.hint)}</p>`:`<button class="btn ghost sm hintb" data-act="hint">Užuomina</button>`):"";
   return{k,done,ok,show,html:`${instr}<div class="qs">${p} ${sayQ?spk(sayQ,"užduotis"):""}</div>${t.fig?U.figHtml(t.fig):""}${hnt}${b}<p class="hint" hidden></p>${fbh}${show?post:""}`};
 }
@@ -326,6 +326,7 @@ app.addEventListener("click",async e=>{
   if(act==="fcrev"){S.fq.rev=!S.fq.rev;S.fq.flip=false;save();rer();return}
   const card=b.closest(".q");if(!card)return;const key=card.dataset.key,t=REG[key],kd=card.dataset.kind;LASTKEY=key;
   const after=()=>{if(kd==="kt"){rer();const n=document.getElementById("ktn");if(n)n.textContent=ktKeys().filter(k=>S.a[k]).length}else rer()};
+  if(act==="ktchg"){if(kd!=="kt"||!S.kt||S.kt.done)return;const st=S.a[key];if(st&&st.v!==undefined)S.t[key]=JSON.parse(JSON.stringify(st.v));delete S.a[key];save();after();const el=app.querySelector(`[data-key="${key}"] input:not([disabled])`);if(el){el.focus();el.select&&el.select()}return}
   if(act==="hint"){S.t[key+"-h"]=1;save();rer();return}
   if(act==="ref"){const ta=b.parentElement.querySelector("textarea");const top=card.closest("main").querySelector("h2")?.textContent||"";NOTES=(NOTES?NOTES.replace(/\s*$/,"")+"\n":"")+`[${D.title} · ${top} · ${card.dataset.num}] `;ls.set(NK,NOTES);document.querySelectorAll("textarea[data-note]").forEach(x=>x.value=NOTES);ta.focus();return}
   if(act==="ch"){setA(key,{v:b.dataset.v,ok:b.dataset.v===t.a},kd);after()}
