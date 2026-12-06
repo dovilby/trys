@@ -29,7 +29,7 @@ const left=x=>{if(!x.d)return"";const n=daysTo(x.d2||x.d),m=daysTo(x.d);if(n<0)r
 
 /* Kontrolinio užduotys: po lygiai iš kiekvienos temos, visada tos pačios pagal varianto numerį */
 const KT_MIN=30;
-const TEST_K=["ch","tf","in","fr","match","order","sort","tap","line"];
+const TEST_K=["ch","tf","in","fr","mp","match","order","sort","tap","line"];
 function pickTest(D,seed,n){n=n||20;const per=D.topics.map((t,ti)=>shuf(t.q.map((q,qi)=>[ti,qi]).filter(([,qi])=>TEST_K.includes(kind(t.q[qi]))),seed+"-"+ti).map(x=>x[0]));
   const out=[];let r=0;while(out.length<n&&per.some(p=>p.length>r)){per.forEach(p=>{if(out.length<n&&p[r])out.push(p[r])});r++}return out}
 
@@ -37,6 +37,7 @@ function pickTest(D,seed,n){n=n||20;const per=D.topics.map((t,ti)=>shuf(t.q.map(
 function ansText(t,seed){const k=kind(t);
   if(k==="ch"){const O=t.o.length>=4&&!(t.fig&&t.fig.map)?shuf(t.o,seed||"").map(x=>x[0]):t.o;return"ABCDEF"[O.indexOf(t.a)]+") "+t.a}
   if(k==="tf")return t.a?"Taip":"Ne";
+  if(k==="mp")return t.a;
   if(k==="in")return t.a[0];
   if(k==="fr")return t.a[1]?"{"+frStr(t.a)+"}"+(t.u?" "+t.u:""):frStr(t.a)+(t.u?" "+t.u:"");
   if(k==="match"){const R=shuf(t.p.map(x=>x[1]),seed||"");return t.p.map((p,i)=>`${i+1}–${"ABCDEFGH"[R.findIndex(r=>r[1]===i)]}`).join(", ")}
@@ -48,9 +49,10 @@ function ansText(t,seed){const k=kind(t);
   if(k==="open")return"Pavyzdys: "+t.m;return""}
 
 /* Spausdinamas lapas */
-function qPrint(t,seed){const k=kind(t),L="ABCDEFGH";let q=fmt(esc(t.q||""));let s=t.s?fmt(esc(t.s)).replace("_",'<span class="pl">______</span>'):"";let b="";
+function qPrint(t,seed){const k=kind(t),L="ABCDEFGH";let q=fmt(esc(k==="mp"?(t.q||"").replace(/Paliesk žemėlapyje/,"Rask žemėlapyje").replace(/Paliesk /,"Rask žemėlapyje "):(t.q||"")));let s=t.s?fmt(esc(t.s)).replace("_",'<span class="pl">______</span>'):"";let b="";
   if(k==="ch"){const O=t.o.length>=4&&!(t.fig&&t.fig.map)?shuf(t.o,seed).map(x=>x[0]):t.o;if(t.s)q=(t.q?q+"<br>":"")+s;b=`<div class="po">${O.map((o,i)=>`<span>○ ${L[i]}) ${fmt(esc(o))}</span>`).join("")}</div>`}
   else if(k==="tf")b=`<div class="po"><span>○ Taip</span><span>○ Ne</span></div>`;
+  else if(k==="mp")b=`${figHtml({map:t.map})}<div>Įrašyk taško numerį: <span class="pl">______</span></div>`;
   else if(k==="in")b=`<div class="pl wide"></div>`;
   else if(k==="fr")b=`<div class="pfr">Atsakymas: <span class="pbox"></span> <span class="pfrac"><span class="pbox"></span><span class="pbox"></span></span></div>`;
   else if(k==="match"){const R=shuf(t.p.map(x=>x[1]),seed);b=`<table class="pt"><tr><td>${t.p.map((p,i)=>`${i+1}. ${fmt(esc(p[0]))}`).join("<br>")}</td><td>${R.map(([r],i)=>`${L[i]}) ${fmt(esc(r))}`).join("<br>")}</td></tr></table><div>Atsakymas: ${t.p.map((_,i)=>`${i+1}–___`).join("  ")}</div>`}
@@ -98,11 +100,12 @@ function qrSvg(text,cell){try{const q=qrcode(0,"M");q.addData(text);q.make();ret
 function siteUrl(){return SITE.url||location.origin+"/"}
 
 /* Klaidų lapas: panašios užduotys toms, kuriose suklysta iš pirmo karto */
-function mistakesTasks(D,S){const out=[];D.topics.forEach((t,ti)=>t.q.forEach((q,qi)=>{if(S&&S.f&&S.f[t.id+"-"+qi]===false)out.push(q.alt&&TEST_K.includes(kind(q.alt))?q.alt:q)}));return out}
-function mistakesSheet(D,S,withAns,who){const tasks=mistakesTasks(D,S);if(!tasks.length)return"";
-  const head=`<div class="ph"><b>Klaidų lapas – ${esc(D.title)}</b><span>${new Date().toLocaleDateString("lt-LT")}</span></div><p class="pi">Čia – panašios užduotys toms, kuriose suklydai. Spręsk ant šio lapo. ${who?esc(who):""}</p>`;
-  const body=`<ol class="plist">${tasks.map((t,i)=>`<li>${qPrint(t,"kl-"+i)}</li>`).join("")}</ol>`;
-  const ans=withAns?`<div class="pbreak"></div><div class="ph"><b>Klaidų lapo atsakymai</b></div><ol class="plist akey">${tasks.map((t,i)=>`<li>${fmt(esc(ansText(t,"kl-"+i)))}</li>`).join("")}</ol>`:"";
+function mistakesGroups(D,S,only){const out=[];D.topics.forEach((t,ti)=>{if(only&&t.id!==only)return;const L=[];t.q.forEach((q,qi)=>{if(S&&S.f&&S.f[t.id+"-"+qi]===false)L.push(q.alt&&TEST_K.includes(kind(q.alt))?q.alt:q)});if(L.length)out.push({t,L})});return out}
+function mistakesTasks(D,S,only){return mistakesGroups(D,S,only).flatMap(g=>g.L)}
+function mistakesSheet(D,S,withAns,who,only){const G=mistakesGroups(D,S,only);if(!G.length)return"";let n=0;
+  const head=`<div class="ph"><b>Mano klaidų lapas – ${esc(D.title)}</b><span>${new Date().toLocaleDateString("lt-LT")}</span></div><div class="pn">Vardas: ____________________</div><p class="pi">Čia – <b>panašios</b> užduotys toms, kuriose suklydai iš pirmo karto. ${G.some(g=>g.t.r&&g.t.r.length)?"Pirmiausia perskaityk „Prisimink“, tada spręsk ant šio lapo.":"Spręsk ant šio lapo, o jei abejoji – pasižiūrėk į atmintinę."} ${who?esc(who):""}</p>`;
+  const body=G.map(g=>`<h3>${esc(g.t.n)}</h3>${g.t.r&&g.t.r.length?`<div class="prule"><b>Prisimink:</b><ul>${g.t.r.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul></div>`:""}<ol class="plist" start="${n+1}">${g.L.map(t=>{n++;return`<li>${qPrint(t,"kl-"+n)}</li>`}).join("")}</ol>`).join("");
+  let m=0;const ans=withAns?`<div class="pbreak"></div><div class="ph"><b>Klaidų lapo atsakymai tėvams</b></div><ol class="plist akey">${G.flatMap(g=>g.L).map(t=>{m++;return`<li>${fmt(esc(ansText(t,"kl-"+m)))}</li>`}).join("")}</ol>`:"";
   return`<div class="sheet">${head}${body}</div>${ans?`<div class="sheet">${ans}</div>`:""}`}
 
 /* Pažangos perkėlimas failu */
@@ -121,5 +124,5 @@ function docAtsakymai(D,seed,paperAns){let n=0;const items=pickTest(D,seed,20);
   ${paperAns&&paperAns.length?`<h3>Užduotys ant atskiro lapo</h3>${paperAns.map((a,i)=>`<h4>${i+1}. ${fmt(esc(a[0]))}</h4>${fmt(a[1])}`).join("")}`:""}
   <p>Vertinimas: teisingų atsakymų dalis × 10, suapvalinta.</p></div>`}
 
-window.UZD={pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
+window.UZD={mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
 })();

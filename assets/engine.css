@@ -319,3 +319,10 @@ textarea[readonly]{background:var(--soft)}
 .fcdone{background:var(--card);border:2px solid #e0a400;border-radius:16px;padding:16px;text-align:center}
 .newbd{background:light-dark(#fff8e0,#2a2416);border:2px solid #e0a400;border-radius:14px;padding:10px 14px;margin:10px 0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .newbd b{color:light-dark(#8a5a00,#ffd54a)}.newbd a{font-weight:800;color:var(--acc)}
+
+.mpmap svg{max-width:420px!important}
+.mk.tap{cursor:pointer}.mk.tap:hover .dot,.mk.tap:focus .dot{fill:#e2552f}.mk.tap:focus{outline:none}.mk.tap:focus .dot{stroke:#1d4f91;stroke-width:4}
+.mk.right .dot{fill:#1f8a4c}.mk.wrong .dot{fill:#6b6b6b}.mk.sel .dot{fill:#1d4f91}
+.study{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0 16px}.study h3{margin:0 0 4px}
+.mbox{background:var(--card);border:2px dashed var(--acc);border-radius:14px;padding:10px 14px;margin:12px 0;display:grid;gap:6px;justify-items:start}.mbox span{font-size:15px}
+.prule{border:1px solid #999;border-radius:8px;padding:4px 10px;margin:4px 0 8px;font-size:12.5px}.prule ul{margin:2px 0;padding-left:18px}
