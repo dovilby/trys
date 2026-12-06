@@ -61,7 +61,7 @@ function qPrint(t,seed){const k=kind(t),L="ABCDEFGH";let q=fmt(esc(k==="mp"?(t.q
   else if(k==="tap")b=`<div class="pq">${esc(t.t.join(" "))}</div><div>Pabrauk klaidą ir parašyk teisingai: <span class="pl">______________</span></div>`;
   else if(k==="line"){const C=shuf(t.items,seed);b=`<div>${C.map(([c],i)=>`${L[i]}) ${esc(c[0])}`).join("<br>")}</div><div>Prie metų įrašyk raidę: ${t.items.map(x=>`${esc(x[1])} – ___`).join(";  ")}</div>`}
   else if(k==="open")b=`<div class="pl wide"></div><div class="pl wide"></div><div class="pl wide"></div>`;
-  const fig=t.fig?figHtml(t.fig):"";
+  const fig=t.fig&&!(t.fig.map&&t.fig.map.endsWith("_n"))?figHtml(t.fig):"";
   return`<div class="pqn">${q}</div>${fig}${b}`}
 function printSheet(D,seed,withAns){const items=pickTest(D,seed,20);const tasks=items.map(([ti,qi])=>D.topics[ti].q[qi]);
   const head=`<div class="ph"><b>${esc(D.title)}</b><span>Variantas Nr. ${seed}</span></div><div class="pn">Vardas: ____________________ &nbsp; Data: ____________ &nbsp; Taškai: ____ iš ${tasks.length}</div><p class="pi">Atsakymus rašyk tik šiame lape. Pasirinkimą pažymėk ○ → ●. Laikas – ${KT_MIN} min.</p>`;
@@ -114,9 +114,10 @@ function importData(txt){const j=JSON.parse(txt);if(!j||j.site!==NS||!j.data)thr
 
 /* Atsisiunčiami dokumentai: atmintinė, užduočių lapas, kontrolinis, atsakymai */
 function docHead(D,sub){return`<div class="ph"><b>${esc(D.title)}</b><span>${esc(sub)}</span></div>`}
+function docSantrauka(D){const L=D.sum||D.memo;return`<div class="sheet doc sum1">${docHead(D,"Prieš kontrolinį: svarbiausia viename lape")}<div class="sumcols">${L.map(m=>`<section class="dm"><h3>${fmt(esc(m.h))}</h3>${m.tb?`<table class="pt grid">${m.tb.map((r,ri)=>`<tr>${r.map(c=>ri===0&&m.th?`<th>${fmt(c)}</th>`:`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</table>`:""}${m.li?`<ul>${m.li.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul>`:""}</section>`).join("")}</div><p class="sumtip">Perskaityk vakare prieš kontrolinį ir dar kartą ryte. Ko nesupranti – paklausk tėvų arba pasižiūrėk atmintinėje.</p></div>`}
 function docAtmintine(D){return`<div class="sheet doc">${docHead(D,"Atmintinė")}${D.memo.map(m=>`<section class="dm"><h3>${fmt(esc(m.h))}</h3>${m.tb?`<table class="pt grid">${m.tb.map((r,ri)=>`<tr>${r.map(c=>ri===0&&m.th?`<th>${fmt(c)}</th>`:`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</table>`:""}${m.li?`<ul>${m.li.map(x=>`<li>${fmt(x)}</li>`).join("")}</ul>`:""}${m.fig?figHtml(m.fig):""}</section>`).join("")}</div>`}
 function docUzduotys(D){let n=0;return`<div class="sheet doc">${docHead(D,"Užduočių lapas")}<div class="pn">Vardas: ____________________ &nbsp; Data: ____________</div>${D.topics.map(t=>`<h3>${esc(t.n)}</h3><ol class="plist" start="${n+1}">${t.q.map((q,i)=>{n++;return`<li>${qPrint(q,"ws-"+t.id+"-"+i)}</li>`}).join("")}</ol>`).join("")}
-  ${D.paper&&D.paper.length?`<h3>Užduotys ant atskiro lapo</h3><ol class="plist">${D.paper.map(x=>`<li><b>${fmt(esc(x.t))}.</b> ${fmt(x.d)}</li>`).join("")}</ol>`:""}</div>`}
+  ${D.paper&&D.paper.length?`<h3>Užduotys ant atskiro lapo</h3><ol class="plist">${D.paper.map(x=>`<li><b>${fmt(esc(x.t))}${/[.?!]$/.test(x.t)?"":"."}</b> ${fmt(x.d)}</li>`).join("")}</ol>`:""}</div>`}
 function docKontrolinis(D,seed){return printSheet(D,seed,false)}
 function docAtsakymai(D,seed,paperAns){let n=0;const items=pickTest(D,seed,20);
   return`<div class="sheet doc">${docHead(D,"Atsakymai tėvams")}<h3>Užduočių lapas</h3>${D.topics.map(t=>`<h4>${esc(t.n)}</h4><ol class="plist akey" start="${n+1}">${t.q.map((q,i)=>{n++;return`<li>${fmt(esc(ansText(q,"ws-"+t.id+"-"+i)))}</li>`}).join("")}</ol>`).join("")}
@@ -124,5 +125,5 @@ function docAtsakymai(D,seed,paperAns){let n=0;const items=pickTest(D,seed,20);
   ${paperAns&&paperAns.length?`<h3>Užduotys ant atskiro lapo</h3>${paperAns.map((a,i)=>`<h4>${i+1}. ${fmt(esc(a[0]))}</h4>${fmt(a[1])}`).join("")}`:""}
   <p>Vertinimas: teisingų atsakymų dalis × 10, suapvalinta.</p></div>`}
 
-window.UZD={mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
+window.UZD={docSantrauka,mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
 })();

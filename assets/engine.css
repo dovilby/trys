@@ -327,3 +327,11 @@ textarea[readonly]{background:var(--soft)}
 .mbox{background:var(--card);border:2px dashed var(--acc);border-radius:14px;padding:10px 14px;margin:12px 0;display:grid;gap:6px;justify-items:start}.mbox span{font-size:15px}
 .prule{border:1px solid #999;border-radius:8px;padding:4px 10px;margin:4px 0 8px;font-size:12.5px}.prule ul{margin:2px 0;padding-left:18px}
 .ktchg{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.ktchg .tip{margin:0}
+
+.trend{display:flex;gap:8px;align-items:flex-end;height:130px;margin:8px 0;padding:8px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
+.trend .tb{flex:1;max-width:48px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.trend .tbv{width:100%;background:var(--acc);border-radius:8px 8px 0 0;display:flex;justify-content:center;align-items:flex-start;min-height:22px}
+.trend .tbv b{color:light-dark(#fff,#111);font-size:13px;padding-top:2px}.trend small{font-size:11px;color:var(--mute)}
+.ktr{margin:12px 0;padding:12px;border:2px dashed var(--acc);border-radius:16px}.ktr h3{margin-top:0}
+.dgbox{border-color:var(--acc)}
+.sum1{font-size:10pt;line-height:1.3}.sum1 .sumcols{columns:2;column-gap:7mm}.sum1 section{break-inside:avoid;margin:0 0 3mm}.sum1 h3{font-size:11.5pt;margin:0 0 1mm}.sum1 ul{margin:0;padding-left:4.5mm}.sum1 li{margin:0 0 .6mm}.sum1 table{font-size:9pt;width:100%}.sum1 td,.sum1 th{padding:1px 4px}.sumtip{font-size:9.5pt;margin-top:2mm;border-top:1px solid #999;padding-top:1.5mm}
