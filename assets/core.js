@@ -88,14 +88,14 @@ const inappBanner=()=>inapp()?`<div class="inapp"><b>Svarbu: atidaryk naršyklė
 /* Ataskaitos kodas QR kodui ir nuorodai: tik skaičiai, be vardų ir asmens duomenų */
 function reportCode(){const P=px();const parts=TESTS.map(x=>{const r=J(NS+"-sum-"+P+x.key,null);if(!r)return"";const kt=r.kt&&r.kt.length?r.kt[r.kt.length-1].g:"";
   const weak=(r.topics||[]).map((t,i)=>[i,t.all-t.f,t.d]).filter(a=>a[2]&&a[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(a=>a[0]).join("");
-  return[r.done,r.n,r.first,r.now,kt,r.due||0,r.paper,r.paperN,weak].join(".")});
+  const lk=r.kt&&r.kt.length?r.kt[r.kt.length-1]:null;return[r.done,r.n,r.first,r.now,kt,r.due||0,r.paper,r.paperN,weak].concat(r.lvl!=null?[r.lvi||0,lk&&lk.n?Math.round(lk.k/lk.n*100):""]:[]).join(".")});
   const d=new Date();return"1~"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"~"+parts.join("~")}
 /* Susiejimo kodas: atsitiktinis, be vardo – kad tėvų telefone ta pati vaiko kortelė atsinaujintų */
 function pairId(){const k=NS+"-pair-"+px();let v=ls.get(k);if(!v||!/^[a-z0-9]{8}$/.test(v)){const a="abcdefghijkmnpqrstuvwxyz23456789";let r="";const b=new Uint8Array(8);(window.crypto||{getRandomValues:x=>x.map(()=>Math.random()*256|0)}).getRandomValues(b);b.forEach(x=>r+=a[x%a.length]);v=r;ls.set(k,v)}return v}
 const reportLink=()=>siteUrl()+"tevams.html#r="+reportCode()+"&k="+pairId();
 function parseCode(c){const a=String(c||"").split("~");if(a[0]!=="1"||a.length<2)return null;const dt=a[1];
   return{date:`${dt.slice(0,4)}-${dt.slice(4,6)}-${dt.slice(6,8)}`,subj:TESTS.map((x,i)=>{const v=(a[i+2]||"").split(".");if(v.length<8)return null;const n=v.map(z=>z===""?null:+z);
-    return{x,done:n[0],n:n[1],first:n[2],now:n[3],kt:n[4],due:n[5],paper:n[6],paperN:n[7],weak:(v[8]||"").split("").map(Number),g1:n[1]?Math.round(n[2]/n[1]*10):0,g2:n[1]?Math.round(n[3]/n[1]*10):0}})}}
+    return{x,done:n[0],n:n[1],first:n[2],now:n[3],kt:n[4],due:n[5],paper:n[6],paperN:n[7],weak:(v[8]||"").split("").map(Number),lv:v.length>9&&v[9]!==""?+v[9]:null,ktp:v.length>10&&v[10]!==""?+v[10]:null,g1:n[1]?Math.round(n[2]/n[1]*10):0,g2:n[1]?Math.round(n[3]/n[1]*10):0}})}}
 function qrSvg(text,cell){try{const q=qrcode(0,"M");q.addData(text);q.make();return q.createSvgTag({cellSize:cell||4,margin:3,scalable:true})}catch(e){return""}}
 function siteUrl(){return SITE.url||location.origin+"/"}
 
@@ -125,5 +125,6 @@ function docAtsakymai(D,seed,paperAns){let n=0;const items=pickTest(D,seed,20);
   ${paperAns&&paperAns.length?`<h3>Užduotys ant atskiro lapo</h3>${paperAns.map((a,i)=>`<h4>${i+1}. ${fmt(esc(a[0]))}</h4>${fmt(a[1])}`).join("")}`:""}
   <p>Vertinimas: teisingų atsakymų dalis × 10, suapvalinta.</p></div>`}
 
-window.UZD={docSantrauka,mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
+const LVN=["Dar per mažai atsakymų","Slenkstinis","Patenkinamas","Pagrindinis","Aukštesnysis"];
+window.UZD={LVN,docSantrauka,mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
 })();
