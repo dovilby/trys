@@ -63,12 +63,20 @@ function qPrint(t,seed){const k=kind(t),L="ABCDEFGH";let q=fmt(esc(k==="mp"?(t.q
   else if(k==="open")b=`<div class="pl wide"></div><div class="pl wide"></div><div class="pl wide"></div>`;
   const fig=t.fig&&!(t.fig.map&&t.fig.map.endsWith("_n"))?figHtml(t.fig):"";
   return`<div class="pqn">${q}</div>${fig}${b}`}
-function printSheet(D,seed,withAns){const items=pickTest(D,seed,20);const tasks=items.map(([ti,qi])=>D.topics[ti].q[qi]);
+function testTasks(D,seed){const st=String(seed),v2=/-2$/.test(st),base=v2?parseInt(st,10):seed,items=pickTest(D,base,20);if(!v2)return items.map(([ti,qi])=>D.topics[ti].q[qi]);
+  const used=new Set(items.map(([ti,qi])=>ti+":"+qi)),sig=q=>JSON.stringify(q),seen=new Set(items.map(([ti,qi])=>sig(D.topics[ti].q[qi])));
+  const spare=D.topics.map((t,ti)=>shuf(t.q.map((q,qi)=>[ti,qi]).filter(([,qi])=>!used.has(ti+":"+qi)&&TEST_K.includes(kind(t.q[qi]))),base+"-v2-"+ti).map(x=>x[0]));
+  return items.map(([ti,qi])=>{const q=D.topics[ti].q[qi];let c=q.alt&&TEST_K.includes(kind(q.alt))&&!seen.has(sig(q.alt))?q.alt:null;
+    const sp=spare[ti];while(!c&&sp.length){const [a,b]=sp.shift(),x=D.topics[a].q[b];if(!seen.has(sig(x)))c=x}
+    for(let k=0;!c&&k<spare.length;k++){const s2=spare[k];while(!c&&s2.length){const [a,b]=s2.shift(),x=D.topics[a].q[b];if(!seen.has(sig(x)))c=x}}
+    c=c||q;seen.add(sig(c));return c})}
+function printSheet(D,seed,withAns){const tasks=testTasks(D,seed);
   const head=`<div class="ph"><b>${esc(D.title)}</b><span>Variantas Nr. ${seed}</span></div><div class="pn">Vardas: ____________________ &nbsp; Data: ____________ &nbsp; Taškai: ____ iš ${tasks.length}</div><p class="pi">Atsakymus rašyk tik šiame lape. Pasirinkimą pažymėk ○ → ●. Laikas – ${KT_MIN} min.</p>`;
   const body=`<ol class="plist">${tasks.map((t,i)=>`<li>${qPrint(t,"kt"+seed+"-"+i)}</li>`).join("")}</ol>`;
   const ans=withAns?`<div class="pbreak"></div><div class="ph"><b>Atsakymai tėvams – ${esc(D.title)}</b><span>Variantas Nr. ${seed}</span></div><ol class="plist akey">${tasks.map((t,i)=>`<li>${fmt(esc(ansText(t,"kt"+seed+"-"+i)))}</li>`).join("")}</ol><p>${D.levels?"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (surūšiuok, sujunk, sudėliok) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Pradinėse klasėse pažymiai nerašomi – rezultatą galima išreikšti procentais: surinkti taškai : užduočių skaičius × 100 %.":"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (surūšiuok, sujunk, sudėliok, laiko juosta) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Įvertinimas = surinkti taškai : užduočių skaičius × 10, suapvalinta. Pvz., 17,4 iš 20 → 8,7 → 9."}</p>`:"";
   return`<div class="sheet">${head}${body}</div>${ans?`<div class="sheet">${ans}</div>`:""}`}
-function printHTML(html){let el=document.getElementById("print-area");if(!el){el=document.createElement("div");el.id="print-area";document.body.appendChild(el)}el.innerHTML=html;document.body.classList.add("printing");setTimeout(()=>{try{window.print()}catch(e){}if(!window.AndroidApp)setTimeout(()=>{document.body.classList.remove("printing")},500)},150)}
+function fitHTML(html){if(!/class="sheet doc sum1"/.test(html))return html;try{const p=document.createElement("div");p.style.cssText="position:absolute;left:-10000px;top:0;width:182mm;visibility:hidden;font-family:Nunito,system-ui,sans-serif;line-height:1.3";p.innerHTML=html;document.body.appendChild(p);const sh=p.querySelector(".sum1"),mm=p.appendChild(Object.assign(document.createElement("div"),{style:"height:100mm"})).offsetHeight/100,lim=245*mm;let z=1;sh.style.setProperty("--z","1");while(sh.offsetHeight>lim&&z>.76){z=Math.round((z-.02)*100)/100;sh.style.setProperty("--z",String(z))}p.remove();return z<1?html.replace('class="sheet doc sum1"',`class="sheet doc sum1" style="--z:${z}"`):html}catch(e){return html}}
+function printHTML(html){html=fitHTML(html);let el=document.getElementById("print-area");if(!el){el=document.createElement("div");el.id="print-area";document.body.appendChild(el)}el.innerHTML=html;document.body.classList.add("printing");setTimeout(()=>{try{window.print()}catch(e){}if(!window.AndroidApp)setTimeout(()=>{document.body.classList.remove("printing")},500)},150)}
 
 /* Paveikslėliai: skritulių dalys ir skaičių tiesė */
 function pie(k,n,col){const r=30,c=32;if(n===1)return`<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="${c}" cy="${c}" r="${r}" fill="${k?col:"#fff"}" stroke="#334" stroke-width="2"/></svg>`;
@@ -120,20 +128,32 @@ function docAtmintine(D){return`<div class="sheet doc">${docHead(D,"Atmintinė")
 function docUzduotys(D){let n=0;return`<div class="sheet doc">${docHead(D,"Užduočių lapas")}<div class="pn">Vardas: ____________________ &nbsp; Data: ____________</div>${D.topics.map(t=>`<h3>${esc(t.n)}</h3><ol class="plist" start="${n+1}">${t.q.map((q,i)=>{n++;return`<li>${qPrint(q,"ws-"+t.id+"-"+i)}</li>`}).join("")}</ol>`).join("")}
   ${D.paper&&D.paper.length?`<h3>Užduotys ant atskiro lapo</h3><ol class="plist">${D.paper.map(x=>`<li><b>${fmt(esc(x.t))}${/[.?!]$/.test(x.t)?"":"."}</b> ${fmt(x.d)}</li>`).join("")}</ol>`:""}</div>`}
 function docKontrolinis(D,seed){return printSheet(D,seed,false)}
-function docAtsakymai(D,seed,paperAns){let n=0;const items=pickTest(D,seed,20);
+function docAtsakymai(D,seed,paperAns){let n=0;
   return`<div class="sheet doc">${docHead(D,"Atsakymai tėvams")}<h3>Užduočių lapas</h3>${D.topics.map(t=>`<h4>${esc(t.n)}</h4><ol class="plist akey" start="${n+1}">${t.q.map((q,i)=>{n++;return`<li>${fmt(esc(ansText(q,"ws-"+t.id+"-"+i)))}</li>`}).join("")}</ol>`).join("")}
-  <h3>Kontrolinis, variantas Nr. ${seed}</h3><ol class="plist akey">${items.map(([ti,qi],i)=>`<li>${fmt(esc(ansText(D.topics[ti].q[qi],"kt"+seed+"-"+i)))}</li>`).join("")}</ol>
+  ${[seed,seed+"-2"].map(sd=>`<h3>Kontrolinis, ${/-2$/.test(sd)?2:1} variantas (Nr. ${sd})</h3><ol class="plist akey">${testTasks(D,sd).map((q,i)=>`<li>${fmt(esc(ansText(q,"kt"+sd+"-"+i)))}</li>`).join("")}</ol>`).join("")}
   ${paperAns&&paperAns.length?`<h3>Užduotys ant atskiro lapo</h3>${paperAns.map((a,i)=>`<h4>${i+1}. ${fmt(esc(a[0]))}</h4>${fmt(a[1])}`).join("")}`:""}
   <p>${D.levels?"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (surūšiuok, sujunk, sudėliok) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Pradinėse klasėse pažymiai nerašomi – rezultatą galima išreikšti procentais: surinkti taškai : užduočių skaičius × 100 %.":"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (surūšiuok, sujunk, sudėliok, laiko juosta) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Įvertinimas = surinkti taškai : užduočių skaičius × 10, suapvalinta. Pvz., 17,4 iš 20 → 8,7 → 9."}</p></div>`}
 
 const LVN=["dar nenustatytas (per mažai atsakymų)","patenkinamas dar nepasiektas","patenkinamas","pagrindinis","aukštesnysis"];
-const BUILD={v:"28",d:"2026-12-06 18:31"};
+const BUILD={v:"29",d:"2026-12-06 19:13"};
 /* Versija ir atnaujinimo laikas puslapio apačioje: taip matyti, ar telefonas jau gavo naujausią versiją. */
 function verBar(){if(document.getElementById("verbar"))return;const d=document.createElement("div");d.id="verbar";d.className="verbar";
   d.innerHTML=`Versija ${BUILD.v} · atnaujinta ${BUILD.d} <button type="button" id="verup">Atnaujinti dabar</button>`;document.body.appendChild(d);
-  document.getElementById("verup").onclick=async()=>{const b=document.getElementById("verup");b.textContent="Atnaujinama…";
-    try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}}catch(e){}
-    location.reload()}}
+  document.getElementById("verup").onclick=()=>doUpdate(document.getElementById("verup"))}
+async function doUpdate(b){if(b)b.textContent="Atnaujinama…";
+  try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}}catch(e){}
+  try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+  try{await fetch(location.href,{cache:"reload"})}catch(e){}
+  location.reload()}
+const ROOT=(()=>{try{return new URL("../",document.currentScript.src).href}catch(e){return null}})();let lastChk=0;
+async function checkUpd(){if(!ROOT||document.getElementById("updbar")||Date.now()-lastChk<120000)return;lastChk=Date.now();
+  try{const j=await fetch(ROOT+"version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null);
+    if(!j||!(parseInt(j.v,10)>parseInt(BUILD.v,10)))return;
+    const d=document.createElement("div");d.id="updbar";d.className="updbar";d.setAttribute("role","status");
+    d.innerHTML=`<span>Yra nauja versija (${esc(String(j.v))}).</span><button type="button" class="btn sm">Atnaujinti dabar</button>`;
+    document.body.insertBefore(d,document.body.firstChild);d.querySelector("button").onclick=e=>doUpdate(e.currentTarget)}catch(e){}}
+function startUpd(){checkUpd();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpd()});setInterval(checkUpd,1800000)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startUpd);else setTimeout(startUpd,0);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",verBar);else setTimeout(verBar,0);
-window.UZD={BUILD,LVN,docSantrauka,mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
+window.UZD={BUILD,fitHTML,testTasks,LVN,docSantrauka,mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
 })();
