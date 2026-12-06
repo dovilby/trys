@@ -35,7 +35,7 @@ function pickTest(D,seed,n){n=n||20;const per=D.topics.map((t,ti)=>shuf(t.q.map(
 
 /* Teisingas atsakymas tekstu (atsakymų lapui ir ataskaitoms) */
 function ansText(t,seed){const k=kind(t);
-  if(k==="ch"){const O=t.o.length>=4?shuf(t.o,seed||"").map(x=>x[0]):t.o;return"ABCDEF"[O.indexOf(t.a)]+") "+t.a}
+  if(k==="ch"){const O=t.o.length>=4&&!(t.fig&&t.fig.map)?shuf(t.o,seed||"").map(x=>x[0]):t.o;return"ABCDEF"[O.indexOf(t.a)]+") "+t.a}
   if(k==="tf")return t.a?"Taip":"Ne";
   if(k==="in")return t.a[0];
   if(k==="fr")return t.a[1]?"{"+frStr(t.a)+"}"+(t.u?" "+t.u:""):frStr(t.a)+(t.u?" "+t.u:"");
@@ -49,7 +49,7 @@ function ansText(t,seed){const k=kind(t);
 
 /* Spausdinamas lapas */
 function qPrint(t,seed){const k=kind(t),L="ABCDEFGH";let q=fmt(esc(t.q||""));let s=t.s?fmt(esc(t.s)).replace("_",'<span class="pl">______</span>'):"";let b="";
-  if(k==="ch"){const O=t.o.length>=4?shuf(t.o,seed).map(x=>x[0]):t.o;if(t.s)q=(t.q?q+"<br>":"")+s;b=`<div class="po">${O.map((o,i)=>`<span>○ ${L[i]}) ${fmt(esc(o))}</span>`).join("")}</div>`}
+  if(k==="ch"){const O=t.o.length>=4&&!(t.fig&&t.fig.map)?shuf(t.o,seed).map(x=>x[0]):t.o;if(t.s)q=(t.q?q+"<br>":"")+s;b=`<div class="po">${O.map((o,i)=>`<span>○ ${L[i]}) ${fmt(esc(o))}</span>`).join("")}</div>`}
   else if(k==="tf")b=`<div class="po"><span>○ Taip</span><span>○ Ne</span></div>`;
   else if(k==="in")b=`<div class="pl wide"></div>`;
   else if(k==="fr")b=`<div class="pfr">Atsakymas: <span class="pbox"></span> <span class="pfrac"><span class="pbox"></span><span class="pbox"></span></span></div>`;
@@ -73,7 +73,8 @@ function pie(k,n,col){const r=30,c=32;if(n===1)return`<svg viewBox="0 0 64 64" w
   let s="";for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=a0+2*Math.PI/n;const x0=c+r*Math.cos(a0),y0=c+r*Math.sin(a0),x1=c+r*Math.cos(a1),y1=c+r*Math.sin(a1);
   s+=`<path d="M${c},${c} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${i<k?col:"#fff"}" stroke="#334" stroke-width="1.5"/>`}
   return`<svg viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="${k} iš ${n}">${s}</svg>`}
-function figHtml(f){if(f.pie){const cols=["#3d6fd1","#e0a400","#d8572a"];return`<div class="fig">${f.pie.map((p,i)=>(i&&f.ops?`<b class="op">${esc(f.ops[i-1])}</b>`:"")+pie(p[0],p[1],p[2]||cols[i%3])).join("")}</div>`}
+function figHtml(f){if(f.map){const m=(window.MAPS||{})[f.map];return m?`<div class="fig fmap">${m}<small class="mapnote">Schema: dabartinės jūrų pakrantės, valstybių sienos nepažymėtos.</small></div>`:""}
+  if(f.pie){const cols=["#3d6fd1","#e0a400","#d8572a"];return`<div class="fig">${f.pie.map((p,i)=>(i&&f.ops?`<b class="op">${esc(f.ops[i-1])}</b>`:"")+pie(p[0],p[1],p[2]||cols[i%3])).join("")}</div>`}
   if(f.nl){const{den,pts,max}=f.nl,M=max||1,W=320,x0=14,x1=W-14,n=den*M;let s=`<line x1="${x0}" y1="30" x2="${x1+8}" y2="30" stroke="#334" stroke-width="2"/><path d="M${x1+8},25 L${x1+14},30 L${x1+8},35" fill="none" stroke="#334" stroke-width="2"/>`;
     for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,big=i%den===0;s+=`<line x1="${x}" y1="${big?20:24}" x2="${x}" y2="${big?40:36}" stroke="#334" stroke-width="${big?2:1.2}"/>`;if(big)s+=`<text x="${x}" y="56" font-size="13" text-anchor="middle" fill="#223">${i/den}</text>`}
     (pts||[]).forEach(([v,l])=>{const x=x0+(x1-x0)*v/n;s+=`<circle cx="${x}" cy="30" r="5" fill="#d8572a"/><text x="${x}" y="14" font-size="13" font-weight="800" text-anchor="middle" fill="#d8572a">${esc(l)}</text>`});
@@ -87,6 +88,9 @@ function reportCode(){const P=px();const parts=TESTS.map(x=>{const r=J(NS+"-sum-
   const weak=(r.topics||[]).map((t,i)=>[i,t.all-t.f,t.d]).filter(a=>a[2]&&a[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(a=>a[0]).join("");
   return[r.done,r.n,r.first,r.now,kt,r.due||0,r.paper,r.paperN,weak].join(".")});
   const d=new Date();return"1~"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"~"+parts.join("~")}
+/* Susiejimo kodas: atsitiktinis, be vardo – kad tėvų telefone ta pati vaiko kortelė atsinaujintų */
+function pairId(){const k=NS+"-pair-"+px();let v=ls.get(k);if(!v||!/^[a-z0-9]{8}$/.test(v)){const a="abcdefghijkmnpqrstuvwxyz23456789";let r="";const b=new Uint8Array(8);(window.crypto||{getRandomValues:x=>x.map(()=>Math.random()*256|0)}).getRandomValues(b);b.forEach(x=>r+=a[x%a.length]);v=r;ls.set(k,v)}return v}
+const reportLink=()=>siteUrl()+"tevams.html#r="+reportCode()+"&k="+pairId();
 function parseCode(c){const a=String(c||"").split("~");if(a[0]!=="1"||a.length<2)return null;const dt=a[1];
   return{date:`${dt.slice(0,4)}-${dt.slice(4,6)}-${dt.slice(6,8)}`,subj:TESTS.map((x,i)=>{const v=(a[i+2]||"").split(".");if(v.length<8)return null;const n=v.map(z=>z===""?null:+z);
     return{x,done:n[0],n:n[1],first:n[2],now:n[3],kt:n[4],due:n[5],paper:n[6],paperN:n[7],weak:(v[8]||"").split("").map(Number),g1:n[1]?Math.round(n[2]/n[1]*10):0,g2:n[1]?Math.round(n[3]/n[1]*10):0}})}}
@@ -117,5 +121,5 @@ function docAtsakymai(D,seed,paperAns){let n=0;const items=pickTest(D,seed,20);
   ${paperAns&&paperAns.length?`<h3>Užduotys ant atskiro lapo</h3>${paperAns.map((a,i)=>`<h4>${i+1}. ${fmt(esc(a[0]))}</h4>${fmt(a[1])}`).join("")}`:""}
   <p>Vertinimas: teisingų atsakymų dalis × 10, suapvalinta.</p></div>`}
 
-window.UZD={docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
+window.UZD={pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
 })();
