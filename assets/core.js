@@ -98,7 +98,7 @@ function figHtml(f){if(f.map){const m=(window.MAPS||{})[f.map];return m?`<div cl
   if(f.img==="jogailaiciu-kryzius")return`<div class="fig"><img src="${SYMI.kryzius}" width="125" height="150" alt="Jogailaičių kryžius: auksinis dvigubas kryžius mėlyname skyde" style="height:auto"></div>`;
   if(f.sym)return`<div class="fig syms">${[["vytis","Vytis","Vytis – šarvuotas raitelis su kalaviju ir skydu"],["stulpai","Gediminaičių stulpai","Gediminaičių stulpai"],["kryzius","Jogailaičių kryžius","Jogailaičių kryžius – auksinis dvigubas kryžius mėlyname skyde"]].map(([k,n,a])=>`<figure><img src="${SYMI[k]}" alt="${a}" height="80" style="width:auto"><figcaption>${n}</figcaption></figure>`).join("")}</div>`;
   if(f.tree==="gediminaiciai")return TREE;
-  if(f.pie){const cols=["#3d6fd1","#e0a400","#d8572a"];return`<div class="fig">${f.pie.map((p,i)=>(i&&f.ops?`<b class="op">${esc(f.ops[i-1])}</b>`:"")+pie(p[0],p[1],p[2]||cols[i%3])).join("")}</div>`}
+  if(f.pie){/* tos pačios spalvos kaip atmintinės lygybėse: trupmena – oranžinė, atsakymas (po „=“) – žalias */const eqi=f.ops?f.ops.lastIndexOf("=")+1:-1;return`<div class="fig">${f.pie.map((p,i)=>(i&&f.ops?`<b class="op">${esc(f.ops[i-1])}</b>`:"")+pie(p[0],p[1],p[2]||(eqi>0&&i>=eqi?"#15803d":"#c2410c"))).join("")}</div>`}
   if(f.nl){const{den,pts,max}=f.nl,M=max||1,W=320,x0=14,x1=W-14,n=den*M;let s=`<line x1="${x0}" y1="30" x2="${x1+8}" y2="30" stroke="#334" stroke-width="2"/><path d="M${x1+8},25 L${x1+14},30 L${x1+8},35" fill="none" stroke="#334" stroke-width="2"/>`;
     for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,big=i%den===0;s+=`<line x1="${x}" y1="${big?20:24}" x2="${x}" y2="${big?40:36}" stroke="#334" stroke-width="${big?2:1.2}"/>`;if(big)s+=`<text x="${x}" y="56" font-size="13" text-anchor="middle" fill="#223">${i/den}</text>`}
     (pts||[]).forEach(([v,l])=>{const x=x0+(x1-x0)*v/n;s+=`<circle cx="${x}" cy="30" r="5" fill="#d8572a"/><text x="${x}" y="14" font-size="13" font-weight="800" text-anchor="middle" fill="#d8572a">${esc(l)}</text>`});
@@ -151,7 +151,7 @@ function docAtsakymai(D,seed,paperAns){let n=0;const M=/^mat/.test(D.key||"");co
   <p>${D.levels?"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (surūšiuok, sujunk, sudėliok) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Pradinėse klasėse pažymiai nerašomi – rezultatą galima išreikšti procentais: surinkti taškai : užduočių skaičius × 100 %.":"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (surūšiuok, sujunk, sudėliok, laiko juosta) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Įvertinimas = surinkti taškai : užduočių skaičius × 10, suapvalinta. Pvz., 17,4 iš 20 → 8,7 → 9."}</p></div>`}
 
 const LVN=["dar nenustatytas (per mažai atsakymų)","patenkinamas dar nepasiektas","patenkinamas","pagrindinis","aukštesnysis"];
-const BUILD={v:"34",d:"2026-12-06 22:27"};
+const BUILD={v:"35",d:"2026-12-06 23:22"};
 /* Versija ir atnaujinimo laikas puslapio apačioje: taip matyti, ar telefonas jau gavo naujausią versiją. */
 function verBar(){if(document.getElementById("verbar"))return;const d=document.createElement("div");d.id="verbar";d.className="verbar";
   d.innerHTML=`Versija ${BUILD.v} · atnaujinta ${BUILD.d} <button type="button" id="verup">Atnaujinti dabar</button>`;document.body.appendChild(d);
