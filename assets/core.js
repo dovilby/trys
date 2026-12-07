@@ -28,7 +28,7 @@ const testDate=x=>x.done?"Kontrolinis jau įvyko":x.check?"Pasitikrinimui":!x.d?
 const left=x=>{if(!x.d)return"";const n=daysTo(x.d2||x.d),m=daysTo(x.d);if(n<0)return"jau praėjo";if(m<=0)return"šiandien";if(m===1)return"rytoj!";return`liko ${m} d.`};
 
 /* Kontrolinio užduotys: po lygiai iš kiekvienos temos, visada tos pačios pagal varianto numerį */
-const KT_MIN=30;
+const KT_MIN=30,KTH_MIN=45;
 const TEST_K=["ch","tf","in","fr","mp","match","order","sort","tap","line"];
 const KTN=D=>(D&&D.ktn)||20;
 function pickTest(D,seed,n){n=n||KTN(D);const per=D.topics.map((t,ti)=>shuf(t.q.map((q,qi)=>[ti,qi]).filter(([,qi])=>!t.notest&&TEST_K.includes(kind(t.q[qi]))),seed+"-"+ti).map(x=>x[0]));
@@ -67,7 +67,15 @@ function qPrint(t,seed,o){o=o||{};const k=kind(t),L="ABCDEFGHIJKLMNOP";let q=fmt
   else if(k==="open"){const m=/(\d+)\s*(–\s*\d+\s*)?sakin/.exec(t.q||""),n=m?Math.max(3,+m[1]+1):4;b=Array(n).fill(`<div class="pl wide"></div>`).join("")}
   const fig=t.fig&&!(t.fig.map&&t.fig.map.endsWith("_n"))?figHtml(t.fig):"";
   return`<div class="pqn">${q}</div>${fig}${b}`}
-function testTasks(D,seed){const st=String(seed),v2=/-2$/.test(st),base=v2?parseInt(st,10):seed,items=pickTest(D,base);if(!v2)return items.map(([ti,qi])=>D.topics[ti].q[qi]);
+/* Sudėtingesnis kontrolinis: visos temų „kh“ užduotys (1 variantas – pagrindinės, 2 – analogiškos) */
+const hasHard=D=>!!(D&&D.topics&&D.topics.some(t=>!t.notest&&t.kh&&t.kh.length));
+const KHN=D=>D.topics.reduce((a,t)=>a+(!t.notest&&t.kh?t.kh.filter(q=>TEST_K.includes(kind(q))).length:0),0);
+function pickHard(D,seed,mode){const per=D.topics.map((t,ti)=>t.notest||!t.kh?[]:shuf(t.kh.map((q,qi)=>[ti,qi]).filter(([,qi])=>TEST_K.includes(kind(t.kh[qi]))),seed+"-h"+ti).map(x=>x[0]));
+  const out=[];let r=0;while(per.some(p=>p.length>r)){per.forEach(p=>{if(p[r])out.push(p[r])});r++}
+  const coin=shuf([0,1],seed+"-c");return out.map(([ti,qi],j)=>[ti,qi,mode==="r"?(shuf([0,1],seed+"-a"+j)[0][0]):mode?1:0])}
+const hardTask=(D,[ti,qi,a])=>{const q=D.topics[ti].kh[qi];return a&&q.alt?q.alt:q};
+const isHardSeed=s=>/^S/.test(String(s));
+function testTasks(D,seed){const st=String(seed);if(isHardSeed(st)){const v2=/-2$/.test(st),base=parseInt(st.slice(1),10);return pickHard(D,base,v2?1:0).map(x=>hardTask(D,x))}const v2=/-2$/.test(st),base=v2?parseInt(st,10):seed,items=pickTest(D,base);if(!v2)return items.map(([ti,qi])=>D.topics[ti].q[qi]);
   const used=new Set(items.map(([ti,qi])=>ti+":"+qi)),sig=q=>JSON.stringify(q),seen=new Set(items.map(([ti,qi])=>sig(D.topics[ti].q[qi])));
   const spare=D.topics.map((t,ti)=>shuf(t.q.map((q,qi)=>[ti,qi]).filter(([,qi])=>!t.notest&&!used.has(ti+":"+qi)&&TEST_K.includes(kind(t.q[qi]))),base+"-v2-"+ti).map(x=>x[0]));
   return items.map(([ti,qi])=>{const q=D.topics[ti].q[qi],kq=kind(q);let c=q.alt&&kind(q.alt)===kq&&!seen.has(sig(q.alt))?q.alt:null;
@@ -76,8 +84,8 @@ function testTasks(D,seed){const st=String(seed),v2=/-2$/.test(st),base=v2?parse
     while(!c&&sp.length){const [a,b]=sp.shift(),x=D.topics[a].q[b];if(!seen.has(sig(x)))c=x}
     for(let k=0;!c&&k<spare.length;k++){const s2=spare[k];while(!c&&s2.length){const [a,b]=s2.shift(),x=D.topics[a].q[b];if(!seen.has(sig(x)))c=x}}
     c=c||q;seen.add(sig(c));return c})}
-function printSheet(D,seed,withAns){const tasks=testTasks(D,seed);
-  const head=`<div class="ph"><b>${esc(D.title)}</b><span>Variantas Nr. ${seed}</span></div><div class="pn">Vardas: ____________________ &nbsp; Data: ____________ &nbsp; Taškai: ____ iš ${tasks.length}</div><p class="pi">Užduočių: <b>${tasks.length}</b>. ${D.grade==="3"?"Nuspalvink teisingo atsakymo skritulėlį ○.":"Pasirinkimą pažymėk: ○ → ●."} Atsakymus rašyk šiame lape. Laikas – ${KT_MIN} min. Pabaigoje patikrink, ar atlikai visas užduotis visuose lapuose.</p>`;
+function printSheet(D,seed,withAns){const tasks=testTasks(D,seed),HS=isHardSeed(seed);
+  const head=`<div class="ph"><b>${esc(D.title)}</b><span>${HS?"Sudėtingesnis kontrolinis · ":""}Variantas Nr. ${seed}</span></div><div class="pn">Vardas: ____________________ &nbsp; Data: ____________ &nbsp; Taškai: ____ iš ${tasks.length}</div><p class="pi">Užduočių: <b>${tasks.length}</b>. ${D.grade==="3"?"Nuspalvink teisingo atsakymo skritulėlį ○.":"Pasirinkimą pažymėk: ○ → ●."} Atsakymus rašyk šiame lape. Laikas – ${HS?KTH_MIN:KT_MIN} min. Pabaigoje patikrink, ar atlikai visas užduotis visuose lapuose.</p>`;
   const body=`<ol class="plist">${tasks.map((t,i)=>`<li>${qPrint(t,"kt"+seed+"-"+i)}</li>`).join("")}</ol>`;
   const ans=withAns?`<div class="pbreak"></div><div class="ph"><b>Atsakymai tėvams – ${esc(D.title)}</b><span>Variantas Nr. ${seed}</span></div><ol class="plist akey">${tasks.map((t,i)=>`<li>${fmt(esc(ansText(t,"kt"+seed+"-"+i)))}</li>`).join("")}</ol><p>${D.levels?"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Pradinėse klasėse pažymiai nerašomi – rezultatą galima išreikšti procentais: surinkti taškai : užduočių skaičius × 100 %.":"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Įvertinimas = surinkti taškai : užduočių skaičius × 10, suapvalinta. Pvz., 17,4 iš 20 → 8,7 → 9."}</p>`:"";
   return`<div class="sheet">${head}${body}</div>${ans?`<div class="sheet">${ans}</div>`:""}`}
@@ -148,12 +156,12 @@ function docUzduotys(D){let n=0;const G3=D.grade==="3";return`<div class="sheet 
 function docKontrolinis(D,seed){return printSheet(D,seed,false)}
 function docAtsakymai(D,seed,paperAns){let n=0;const M=/^mat/.test(D.key||"");const AK=(q,sd)=>fmt(esc(ansText(q,sd)))+(M&&q.w&&["in","fr"].includes(kind(q))?`<div class="aw"><b>Sprendimas:</b> ${fmt(esc(q.w))}</div>`:"");
   return`<div class="sheet doc">${docHead(D,"Atsakymai tėvams")}<h3>Užduočių lapas</h3>${D.topics.map(t=>`<h4>${esc(t.n)}</h4><ol class="plist akey" start="${n+1}">${t.q.map((q,i)=>{n++;return`<li>${AK(q,"ws-"+t.id+"-"+i)}</li>`}).join("")}</ol>`).join("")}
-  ${[seed,seed+"-2"].map(sd=>`<h3>Kontrolinis, ${/-2$/.test(sd)?2:1} variantas (Nr. ${sd})</h3><ol class="plist akey">${testTasks(D,sd).map((q,i)=>`<li>${AK(q,"kt"+sd+"-"+i)}</li>`).join("")}</ol>`).join("")}
+  ${[seed,seed+"-2"].concat(hasHard(D)?["S"+seed,"S"+seed+"-2"]:[]).map(sd=>`<h3>${isHardSeed(sd)?"Sudėtingesnis kontrolinis":"Kontrolinis"}, ${/-2$/.test(sd)?2:1} variantas (Nr. ${sd})</h3><ol class="plist akey">${testTasks(D,sd).map((q,i)=>`<li>${AK(q,"kt"+sd+"-"+i)}</li>`).join("")}</ol>`).join("")}
   ${paperAns&&paperAns.length?`<h3>Užduotys ant atskiro lapo</h3>${paperAns.map((a,i)=>`<h4>${i+1}. ${fmt(esc(a[0]))}</h4>${fmt(a[1])}`).join("")}`:""}
   <p>${D.levels?"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Pradinėse klasėse pažymiai nerašomi – rezultatą galima išreikšti procentais: surinkti taškai : užduočių skaičius × 100 %.":"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Įvertinimas = surinkti taškai : užduočių skaičius × 10, suapvalinta. Pvz., 17,4 iš 20 → 8,7 → 9."}</p></div>`}
 
 const LVN=["dar nenustatytas (per mažai atsakymų)","patenkinamas dar nepasiektas","patenkinamas","pagrindinis","aukštesnysis"];
-const BUILD={v:"42",d:"2026-12-07 16:05"};
+const BUILD={v:"43",d:"2026-12-07 20:26"};
 /* Versija ir atnaujinimo laikas puslapio apačioje: taip matyti, ar telefonas jau gavo naujausią versiją. */
 function verBar(){if(document.getElementById("verbar"))return;const d=document.createElement("div");d.id="verbar";d.className="verbar";
   d.innerHTML=`Versija ${BUILD.v} · atnaujinta ${BUILD.d} <button type="button" id="verup">Atnaujinti dabar</button>`;document.body.appendChild(d);
@@ -252,5 +260,5 @@ const MG=(()=>{
   return{G,L,rng,mixedOf,mixedStr,fr,stepRound,pizzaRound,lineRound,eqRound,eqSides,quick5,quick3,fval}})();
 /*MG-END*/
 
-window.UZD={MG,BUILD,saveDocs,docsState,KTN,fitHTML,fitEq,testTasks,LVN,docSantrauka,mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
+window.UZD={MG,BUILD,hasHard,KHN,pickHard,hardTask,KTH_MIN,saveDocs,docsState,KTN,fitHTML,fitEq,testTasks,LVN,docSantrauka,mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
 })();
