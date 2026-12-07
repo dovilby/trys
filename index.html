@@ -8,7 +8,7 @@
 <meta name="description" content="Užduotys 3 klasei: matematika ir lietuvių kalba.">
 <meta name="robots" content="noindex, nofollow">
 <title>3 klasė – pasiruošimas kontroliniams</title>
-<link rel="stylesheet" href="assets/engine.css?v=38">
+<link rel="stylesheet" href="assets/engine.css?v=39">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="icon" href="assets/favicon-32.png">
@@ -50,6 +50,10 @@ details.box summary{font-weight:800;min-height:44px;display:flex;align-items:cen
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:6px 0 10px}
 .steps div{background:var(--hdl);border-radius:12px;padding:10px 14px}
 .steps ol{margin:6px 0 0;padding-left:20px}
+.apkbox{background:var(--hdl);border-radius:12px;padding:10px 14px;margin:10px 0}
+.apkbox p{margin:6px 0}
+.apkbox ol{margin:8px 0 0;padding-left:20px}
+.apkbtn{display:inline-block;text-decoration:none;margin:4px 0}
 .prow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .prow input{flex:1;min-width:150px;min-height:46px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;font:700 16px Nunito,system-ui,sans-serif;background:var(--card);color:var(--ink)}
 .pbtn{min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card);font:800 15px Nunito,system-ui,sans-serif;padding:6px 12px;color:var(--ink)}
@@ -86,6 +90,11 @@ footer a{color:var(--acc);font-weight:700}
 <div><b>iPhone ir iPad (Safari)</b><ol><li>Atidaryk šį puslapį naršyklėje Safari.</li><li>Spausk „Bendrinti“ (<i>Share</i>) – kvadratas su rodykle aukštyn. Jei jo nematai, pirmiausia spausk ⋯ adreso juostoje.</li><li>Pasirink „Įtraukti į pradžios ekraną“ (<i>Add to Home Screen</i>) ir spausk „Pridėti“ (<i>Add</i>).</li></ol></div>
 </div>
 <button class="btn" id="ib" hidden>Įdiegti dabar</button>
+<div class="apkbox"><b>Android programėlė (APK)</b>
+<p>Jei nori, kad užduotys veiktų be Chrome ir be interneto, atsisiųsk programėlę:</p>
+<a class="btn apkbtn" href="https://github.com/dovilby/penki/releases/latest/download/uzduotys-3-klase.apk" rel="noopener">⬇ Atsisiųsti APK (3 kl.)</a>
+<ol><li>Atidaryk atsisiųstą failą.</li><li>Jei telefonas paklaus, leisk diegti iš šio šaltinio (<i>Install unknown apps</i>).</li><li>Spausk „Įdiegti“ (<i>Install</i>). Jei pasirodys įspėjimas, pasirink „Vis tiek įdiegti“ (<i>Install anyway</i>).</li><li>Pirmą kartą atidaryk prisijungęs prie interneto – vėliau užduotys veiks ir be jo.</li></ol>
+<p class="tip" style="margin:6px 0 0">Tinka tik Android telefonams.</p></div>
 <p class="tip">Jei puslapis atidarytas Messenger ar kitoje programėlėje – pirmiausia spausk ⋯ ir „Atidaryti naršyklėje“.</p>
 </details>
 
@@ -95,8 +104,8 @@ footer a{color:var(--acc);font-weight:700}
 </div>
 </main>
 <footer><b>Svetainė skirta tik vienos klasės mokiniams – prašome nuorodos neplatinti kitiems.</b><br>Nemokama mokymosi svetainė 3 klasės mokiniams. Užduotys parengtos pagal mokyklinius vadovėlius. <a href="privatumas.html">Privatumo politika</a></footer>
-<script src="assets/site.js?v=38"></script>
-<script src="assets/core.js?v=38"></script>
+<script src="assets/site.js?v=39"></script>
+<script src="assets/core.js?v=39"></script>
 <script>
 {
 const U=UZD,{ls,esc}=U;
@@ -129,6 +138,7 @@ document.getElementById("profs").addEventListener("click",e=>{const b=e.target.c
 document.getElementById("padd").onclick=()=>{const inp=document.getElementById("pname"),n=inp.value.trim().slice(0,20);if(!n)return inp.focus();const P=U.profiles();
   const id=P.length?"p"+Date.now().toString(36):"";if(!P.length)ls.set(U.NS+"-prof","");P.push({id,n});ls.set(U.NS+"-profiles",JSON.stringify(P));if(P.length>1)ls.set(U.NS+"-prof",id);inp.value="";profs()};
 profs();
+if(/UzduotysApp/.test(navigator.userAgent))document.querySelectorAll(".apkbox").forEach(e=>e.hidden=true);
 let ev=null;const ib=document.getElementById("ib");
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;ib.hidden=false});
 ib.onclick=async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch(e){}ev=null;ib.hidden=true};
