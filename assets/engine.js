@@ -28,7 +28,7 @@ const app=document.getElementById("app"),nav=document.getElementById("nav");
 document.documentElement.dataset.grade=GR;
 const who=U.profiles().length?`<a class="who" href="../#vaikai">Mokosi: ${esc(U.profName())}</a>`:"";
 let AC=null;const SND=()=>{try{return localStorage.getItem("uzd-snd")!=="0"}catch(e){return true}};
-function tone(ok,nt){if(!nt)U.dayTouch();if(!SND())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t0=AC.currentTime+.02;
+function tone(ok,nt){if(!SND())return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const t0=AC.currentTime+.02;
   const note=(f,d,len,peak,type,f2)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0+d);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d+len*.9);g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(peak,t0+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+d+len);o.connect(g);g.connect(AC.destination);o.start(t0+d);o.stop(t0+d+len+.05)};
   if(ok){[[523.25,0],[659.25,.11]].forEach(([f,d])=>note(f,d,.4,.1,"sine"))}
   else{note(233,0,.42,.15,"triangle",150);note(116.5,0,.42,.09,"sine",75)}}catch(e){}}
@@ -69,7 +69,7 @@ const keyTI=key=>{const m=key.match(/^(?:rv-)?(.+?)-(h?)(\d+r?)$/);if(!m)return 
 const keyTask=key=>{const r=keyTI(key);if(!r)return null;return D.topics[r[0]][r[1]][r[2]]};
 
 function setA(key,v,kd){
-  v.day=today();S.a[key]=v;U.dayTouch();if(S.wv)delete S.wv[key];if(kd!=="kt"&&kd!=="dg")tone(!!v.ok);
+  v.day=today();S.a[key]=v;if(S.wv)delete S.wv[key];if(kd!=="kt"&&kd!=="dg")tone(!!v.ok);
   if(kd!=="kt")S.log[week()]=(S.log[week()]||0)+1;
   if(kd==="main"){if(!(key in S.f)){S.f[key]=!!v.ok;const mo=month();S.mo[mo]=S.mo[mo]||{n:0,f:0,kt:[]};S.mo[mo].n++;if(v.ok)S.mo[mo].f++}if(!v.ok){S.w[key]=true;S.rv[key]={st:0,due:today()+DAY}}else if(S.w[key])S.c.fix=(S.c.fix||0)+1}
   if(kd==="alt"&&v.ok)S.c.alt=(S.c.alt||0)+1;
@@ -745,7 +745,7 @@ function render(){let [h,anc]=location.hash.slice(1).split("~");const V=views();
   U.fitEq(app);padInit();
   if((h==="kontrolinis"||h==="kontrolinis-s")&&KT()&&KT().items&&!KT().done){const K0=KT();TIMER=setInterval(()=>{const el=document.getElementById("ktt");if(el)el.textContent=mmss(Math.round((Date.now()-K0.t0)/1e3))},1000)}
   const r=summary();ls.set(SK,JSON.stringify(r));
-  document.getElementById("gm").style.width=(r.n?r.done/r.n*100:0)+"%";document.getElementById("gt").textContent=`Atlikta ${r.done} iš ${r.n} · popieriaus užduotys ${r.paper} iš ${r.paperN}${r.due?` · šiandien kartoti ${r.due}`:""}${(()=>{const k=U.streak();return k.cur>1?` · 🔥 ${k.cur} ${U.dienos(k.cur)} iš eilės`:""})()}`;
+  document.getElementById("gm").style.width=(r.n?r.done/r.n*100:0)+"%";document.getElementById("gt").textContent=`Atlikta ${r.done} iš ${r.n} · popieriaus užduotys ${r.paper} iš ${r.paperN}${r.due?` · šiandien kartoti ${r.due}`:""}`;
   {const cur=nav.querySelector("[aria-current]"),row=nav.querySelector(".chipsrow");if(cur&&row)row.scrollLeft=Math.max(0,cur.offsetLeft-row.offsetLeft-(row.clientWidth-cur.offsetWidth)/2)}
   newBadges();
   if(anc){const el=document.getElementById(anc);if(el){el.scrollIntoView({block:"start"});el.classList.add("flash")}}}
