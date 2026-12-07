@@ -25,6 +25,18 @@ const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const daysTo=s=>Math.round((pd(s)-day0())/864e5);
 const dateLT=s=>{const d=pd(s);return`${MON[d.getMonth()]} ${d.getDate()} d., ${WD[d.getDay()]}`};
 const testDate=x=>x.done?"Kontrolinis jau įvyko":x.check?"Pasitikrinimui":!x.d?"Data dar nežinoma":x.d2?`${MON[pd(x.d).getMonth()]} ${pd(x.d).getDate()}–${pd(x.d2).getDate()} d.`:dateLT(x.d);
+/* Dienų serija: tik datos (be laiko ir be jokių asmens duomenų), saugoma šiame įrenginyje */
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const DK=()=>NS+"-days-"+px();
+const dayTouch=()=>{const t=ymd(new Date()),a=J(DK(),[]);if(!Array.isArray(a))return ls.set(DK(),JSON.stringify([t]));if(a[a.length-1]!==t){a.push(t);ls.set(DK(),JSON.stringify(a.slice(-120)))}};
+const streak=()=>{const a=new Set(J(DK(),[]));const d=day0();if(!a.has(ymd(d)))d.setDate(d.getDate()-1);let cur=0;while(a.has(ymd(d))){cur++;d.setDate(d.getDate()-1)}
+  const wk=[],e=day0();for(let i=6;i>=0;i--){const x=new Date(e);x.setDate(e.getDate()-i);wk.push({d:ymd(x),on:a.has(ymd(x)),wd:x.getDay()})}return{cur,today:a.has(ymd(day0())),wk,total:a.size}};
+const dienos=n=>n%10===1&&n%100!==11?"diena":n%10>=2&&n%10<=9&&!(n%100>10&&n%100<20)?"dienos":"dienų";
+/* Priminimas kalendoriuje: .ics failas su priminimu dieną prieš ir kontrolinio rytą */
+const icsFile=x=>{const d=x.d.replace(/-/g,""),nx=ymd(new Date(pd(x.d).getTime()+864e5*1.5)).replace(/-/g,""),st=ymd(new Date()).replace(/-/g,"")+"T000000Z",u=(x.key||"t")+"-"+d+"@"+NS;
+  const t=`Kontrolinis: ${x.t}`,ds=`${x.topic||""}. Pasiruošti: ${siteUrl()}`.replace(/[,;\\]/g,m=>"\\"+m);
+  return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//uzduotys//lt","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+u,"DTSTAMP:"+st,"DTSTART;VALUE=DATE:"+d,"DTEND;VALUE=DATE:"+nx,"SUMMARY:"+t.replace(/[,;]/g,m=>"\\"+m),"DESCRIPTION:"+ds,
+   "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Rytoj kontrolinis – pasikartok!","TRIGGER:-PT6H","END:VALARM","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Po 2 dienų kontrolinis","TRIGGER:-P1DT6H","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n")};
 const left=x=>{if(!x.d)return"";const n=daysTo(x.d2||x.d),m=daysTo(x.d);if(n<0)return"jau praėjo";if(m<=0)return"šiandien";if(m===1)return"rytoj!";return`liko ${m} d.`};
 
 /* Kontrolinio užduotys: po lygiai iš kiekvienos temos, visada tos pačios pagal varianto numerį */
@@ -161,7 +173,7 @@ function docAtsakymai(D,seed,paperAns){let n=0;const M=/^mat/.test(D.key||"");co
   <p>${D.levels?"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Pradinėse klasėse pažymiai nerašomi – rezultatą galima išreikšti procentais: surinkti taškai : užduočių skaičius × 100 %.":"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Įvertinimas = surinkti taškai : užduočių skaičius × 10, suapvalinta. Pvz., 17,4 iš 20 → 8,7 → 9."}</p></div>`}
 
 const LVN=["dar nenustatytas (per mažai atsakymų)","patenkinamas dar nepasiektas","patenkinamas","pagrindinis","aukštesnysis"];
-const BUILD={v:"43",d:"2026-12-07 20:26"};
+const BUILD={v:"44",d:"2026-12-07 21:23"};
 /* Versija ir atnaujinimo laikas puslapio apačioje: taip matyti, ar telefonas jau gavo naujausią versiją. */
 function verBar(){if(document.getElementById("verbar"))return;const d=document.createElement("div");d.id="verbar";d.className="verbar";
   d.innerHTML=`Versija ${BUILD.v} · atnaujinta ${BUILD.d} <button type="button" id="verup">Atnaujinti dabar</button>`;document.body.appendChild(d);
@@ -260,5 +272,5 @@ const MG=(()=>{
   return{G,L,rng,mixedOf,mixedStr,fr,stepRound,pizzaRound,lineRound,eqRound,eqSides,quick5,quick3,fval}})();
 /*MG-END*/
 
-window.UZD={MG,BUILD,hasHard,KHN,pickHard,hardTask,KTH_MIN,saveDocs,docsState,KTN,fitHTML,fitEq,testTasks,LVN,docSantrauka,mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
+window.UZD={dayTouch,streak,dienos,icsFile,ymd,MG,BUILD,hasHard,KHN,pickHard,hardTask,KTH_MIN,saveDocs,docsState,KTN,fitHTML,fitEq,testTasks,LVN,docSantrauka,mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
 })();

@@ -573,3 +573,27 @@ details.pad>summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;
 .kbl{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 .kbl i{font-style:normal;font-weight:700;background:#eef2ff;border-radius:8px;padding:2px 8px}
 .btn[data-sayall].on{background:#fee2e2;border-color:#b91c1c;color:#991b1b}
+.train{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:4px 0 10px}
+.train.go{animation:trgo 1.2s ease-in-out}
+@keyframes trgo{0%{transform:translateX(0)}40%{transform:translateX(14px)}100%{transform:translateX(0)}}
+.loco{flex:1 1 100%;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:var(--soft);border:3px solid var(--acc);font-size:20px}
+.loco span{font-size:28px}
+.wagon{flex:1 1 calc(33.3% - 6px);min-width:92px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:3px dashed var(--line);background:var(--card)}
+.wagon .wp{font-weight:800}.wagon .wf{font-size:18px;font-weight:700;min-height:1.3em}.wagon .wq{font-size:12px;color:var(--mute)}
+.wagon.cur{border-style:solid;border-color:var(--acc);background:var(--soft)}
+.wagon.full{border-style:solid;border-color:var(--ok);background:var(--okl)}.wagon.full .wf{color:var(--ok)}
+.cargo{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.cargo .opt{flex:0 1 auto;min-width:96px;font-size:18px;font-weight:700}
+.ldword{font-size:34px;font-weight:800;text-align:center;margin:10px 0 14px}
+.ldopts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ldopts .opt{font-size:16px;text-align:center;line-height:1.35;padding:10px 4px}
+.kkev{font-size:18px;font-weight:700;margin:2px 0 10px}
+.kkgrid{display:grid;gap:6px;margin:0 0 10px}
+.kkrow{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;border:2px solid var(--line)}
+.kkrow .kkl{font-weight:800;min-width:56px}
+.kkrow.ok{border-color:var(--ok);background:var(--okl)}.kkrow.cur{border-color:var(--acc);background:var(--soft)}
+.stepsb{margin:8px 0 6px;padding:10px 12px;border-radius:14px;border:2px dashed var(--acc);background:var(--soft)}
+.stepsb ol.stps{margin:6px 0 8px;padding-left:22px}.stepsb ol.stps li{margin:4px 0}
+.stepsb .btn{margin:2px 6px 2px 0}
+
+.done-msg.rsno{color:var(--no)}
