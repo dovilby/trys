@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#5b2a86">
 <meta name="robots" content="noindex">
 <title>Tėvams – 3 klasė</title>
-<link rel="stylesheet" href="assets/engine.css?v=42">
+<link rel="stylesheet" href="assets/engine.css?v=43">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/favicon-32.png">
 <style>
@@ -38,13 +38,13 @@ main{max-width:920px;margin:0 auto;padding:12px max(5vw,16px) 40px}
 <div id="inapp"></div>
 <header class="top"><a href="./">← Visi dalykai</a><h1>Tėvams</h1><p>Ataskaitos, spausdinimas ir atsakymai. Vaikams šios dalies nereikia.</p></header>
 <main id="app"></main>
-<script src="assets/site.js?v=42"></script>
+<script src="assets/site.js?v=43"></script>
 <script src="assets/qrcode.js"></script>
-<script src="assets/core.js?v=42"></script>
-<script src="3-klase/data/matematika.js?v=42"></script>
-<script src="3-klase/data/matematika-ats.js?v=42"></script>
-<script src="3-klase/data/lietuviu.js?v=42"></script>
-<script src="3-klase/data/lietuviu-ats.js?v=42"></script>
+<script src="assets/core.js?v=43"></script>
+<script src="3-klase/data/matematika.js?v=43"></script>
+<script src="3-klase/data/matematika-ats.js?v=43"></script>
+<script src="3-klase/data/lietuviu.js?v=43"></script>
+<script src="3-klase/data/lietuviu-ats.js?v=43"></script>
 <script>
 {
 const U=UZD,{ls,esc,fmt,NS}=U,app=document.getElementById("app");
@@ -135,7 +135,7 @@ function main(){if(fromLink())return;if(!open)return gate();const P=U.profiles()
   <section class="sec"><h2>Atsisiųsti ir spausdinti</h2>
    <p><b>Spausdinti geriausia PDF failus</b> – jie atrodo taip pat kiekviename telefone ir kompiuteryje. Word failą galima taisyti, bet jo išdėstymas gali šiek tiek pasikeisti.</p><p>Kiekvienam dalykui: atmintinė, užduočių lapas, du kontrolinio variantai ir atsakymai (PDF arba Word). Jei vaikas 1 variantą jau išsprendė, duokite 2 variantą – jame tos pačios temos, bet kiti klausimai.</p>
    ${U.TESTS.map(x=>{const D=SUBJ(x.key);if(!D||!D.dl)return"";const A=f=>`<a class="btn ghost sm" href="atsisiusti/${D.dl}-${f}.pdf" download>PDF</a><a class="btn ghost sm" href="atsisiusti/${D.dl}-${f}.docx" download>Word</a>`;
-     return`<div class="prt"><b>${esc(D.title)}</b><span>Santrauka (1 lapas)</span>${A("santrauka")}<span>Atmintinė</span>${A("atmintine")}<span>Užduotys</span>${A("uzduotys")}<span>Kontrolinis, 1 var.</span>${A("kontrolinis")}<span>Kontrolinis, 2 var.</span>${A("kontrolinis-2")}<span><b>Atsakymai</b></span>${A("atsakymai")}<span><b>Visi failai</b> (su atsakymais)</span><a class="btn sm" href="atsisiusti/${D.dl}-visi-failai-su-atsakymais.zip" download>⬇ Atsisiųsti visus</a></div>`}).join("")}
+     return`<div class="prt"><b>${esc(D.title)}</b><span>Santrauka (1 lapas)</span>${A("santrauka")}<span>Atmintinė</span>${A("atmintine")}<span>Užduotys</span>${A("uzduotys")}<span>Kontrolinis, 1 var.</span>${A("kontrolinis")}<span>Kontrolinis, 2 var.</span>${A("kontrolinis-2")}${U.hasHard(D)?`<span>Sudėtingesnis kontrolinis, 1 var.</span>${A("kontrolinis-sudetingesnis")}<span>Sudėtingesnis kontrolinis, 2 var.</span>${A("kontrolinis-sudetingesnis-2")}`:""}<span><b>Atsakymai</b></span>${A("atsakymai")}<span><b>Visi failai</b> (su atsakymais)</span><a class="btn sm" href="atsisiusti/${D.dl}-visi-failai-su-atsakymais.zip" download>⬇ Atsisiųsti visus</a></div>`}).join("")}
    ${window.AndroidApp?`<p class="hint">Programėlėje atsisiųsti failai išsaugomi telefono aplanke „Atsisiuntimai“ (Download) ir atsidaro be interneto.</p>`:""}<p class="hint">„⬇ Atsisiųsti visus“ – visi dalyko failai viename ZIP faile. Tinka ir telefonui, ir kompiuteriui.</p>
    <h3>Naujas kontrolinio variantas</h3>
    <p>Kiekvieną kartą sukuriamas naujas variantas – tiek pat klausimų, kiek pilname kontroliniame (laikas – ${U.KT_MIN} min.). Jei vaikas kontrolinį atsispausdino pats, atsakymus rasite pagal <b>varianto numerį</b> lapo viršuje.</p>
@@ -161,7 +161,7 @@ function main(){if(fromLink())return;if(!open)return gate();const P=U.profiles()
   document.getElementById("sh").onclick=async()=>{if(navigator.share){try{await navigator.share({title:"Ataskaita",text:txt})}catch(e){}}else copy(txt,"rh")};
   document.getElementById("cp").onclick=()=>copy(txt,"rh");
   app.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{const seed=1000+Math.floor(Math.random()*9000);U.printHTML(U.printSheet(SUBJ(b.dataset.pr),seed,b.dataset.a==="1"))});
-  const dsa=document.getElementById("dlsaveall");if(dsa)dsa.onclick=()=>{const st=document.getElementById("dlstall"),fs=U.TESTS.map(x=>SUBJ(x.key)).filter(D=>D&&D.dl).flatMap(D=>["santrauka","atmintine","uzduotys","kontrolinis","kontrolinis-2","atsakymai"].flatMap(f=>["pdf","docx"].map(e=>`atsisiusti/${D.dl}-${f}.${e}`)));dsa.disabled=true;
+  const dsa=document.getElementById("dlsaveall");if(dsa)dsa.onclick=()=>{const st=document.getElementById("dlstall"),fs=U.TESTS.map(x=>SUBJ(x.key)).filter(D=>D&&D.dl).flatMap(D=>["santrauka","atmintine","uzduotys","kontrolinis","kontrolinis-2",...(U.hasHard(D)?["kontrolinis-sudetingesnis","kontrolinis-sudetingesnis-2"]:[]),"atsakymai"].flatMap(f=>["pdf","docx"].map(e=>`atsisiusti/${D.dl}-${f}.${e}`)));dsa.disabled=true;
     U.saveDocs(fs,"tevai",(k,n)=>{st.textContent=`Saugoma… ${k} iš ${n}`}).then(k=>{dsa.disabled=false;st.textContent=k===fs.length?U.docsState("tevai"):"Nepavyko išsaugoti visų failų – patikrinkite internetą ir bandykite dar kartą."})};
   app.querySelectorAll("[data-va]").forEach(b=>b.onclick=()=>{const inp=app.querySelector(`[data-v="${b.dataset.va}"]`),v=inp.value.trim().replace(/\s+/g,"").replace(/[–—]/g,"-");if(!/^\d{4}(-2)?$/.test(v)){inp.focus();return}
     const html=U.printSheet(SUBJ(b.dataset.va),/-2$/.test(v)?v:+v,true);const i=html.indexOf('<div class="sheet"><div class="pbreak">');U.printHTML(i>0?html.slice(i):html)});
