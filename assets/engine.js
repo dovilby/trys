@@ -80,10 +80,10 @@ function newMix(){const all=[];D.topics.forEach((t,ti)=>t.q.forEach((q,i)=>{if(A
 const dueKeys=()=>Object.keys(S.rv).filter(k=>S.rv[k].due<=today()&&keyTask(k)).concat(Object.keys(S.a).filter(k=>k.startsWith("rv-")).map(k=>k.slice(3))).filter((k,i,a)=>a.indexOf(k)===i&&keyTask(k));
 
 /* anglų kalbos įgarsinimas */
-const EN=/^[A-Za-z][A-Za-z0-9 ,.'’!?“”:;()\-_]*$/;
+const EN=/^[A-Za-z][A-Za-z0-9 ,.'’!?“”:;()\/\-_]*$/;
 const appTTS=()=>{try{return!!(window.AndroidApp&&AndroidApp.canSpeak&&AndroidApp.canSpeak())}catch(e){return false}};
 const canSay=s=>D.tts&&("speechSynthesis"in window||appTTS())&&EN.test(String(s).trim())&&/[A-Za-z]{2}/.test(s);
-const say=s=>{if(!("speechSynthesis"in window)&&appTTS()){try{AndroidApp.speak(String(s).replace(/_+/g," … "),D.tts,.85)}catch(e){}return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(s).replace(/_+/g," … "));u.lang=D.tts;u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+const say=s=>{if(!("speechSynthesis"in window)&&appTTS()){try{AndroidApp.speak(String(s).replace(/_+/g," … ").replace(/\s*\/\s*/g,", "),D.tts,.85)}catch(e){}return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(s).replace(/_+/g," … ").replace(/\s*\/\s*/g,", "));u.lang=D.tts;u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
 const SPK=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>`;
 /* „Klausyti viso eilėraščio“: antras paspaudimas sustabdo */
 let SAYALL=null;
@@ -705,7 +705,7 @@ function mgFB(){const st=mgS(),Dd=fbData();if(!Dd)return"<p>Šis žaidimas šiam
   if(R.i>=N){if(R.top>R.best){R.best=R.top;save()}return head+mgEnd(R.sc,N,"fbnew")}
   const [w,pl,c]=Dd.w[R.r[R.i]],done=R.pick!=null,ok=done&&R.pick===c;
   return head+`<div class="mgcard kcard"><div class="fbbelt">📦 <b>${esc(w)}</b>${done?` → <b class="${ok?"fbok":"fbfix"}">${esc(pl)}</b>`:""} ${spk(w)}</div>
-  <div class="fbm">${Dd.m.map((m,i)=>`<button class="opt ${done?(i===c?"right":i===R.pick?"wrong":""):""}" data-mg="fbans" data-i="${i}" ${done?"disabled":""}>⚙️ ${esc(m)}</button>`).join("")}</div>
+  <div class="fbm">${Dd.m.map((m,i)=>`<button class="opt ${m.length>6?"fbwide":""} ${done?(i===c?"right":i===R.pick?"wrong":""):""}" data-mg="fbans" data-i="${i}" ${done?"disabled":""}>⚙️ ${esc(m)}</button>`).join("")}</div>
   ${done?`<p class="done-msg ${ok?"":"rsno"}">${ok?"Teisingai!":"Ne."} ${esc(w)} → <b>${esc(pl)}</b>. ${esc(Dd.e[c])}</p>${ok?"":`<div class="row"><button class="btn" data-mg="fbnext">${R.i+1<N?"Kitas žodis →":"Baigti"}</button></div>`}`:""}</div>
   <div class="row"><button class="btn ghost sm" data-mg="fbnew">↻ Nauji žodžiai</button></div>`}
 
@@ -800,11 +800,11 @@ app.addEventListener("click",e=>{const b=e.target.closest("[data-mg]");if(!b||b.
   if(a==="trpick")return trPick(+b.dataset.j);
   if(a==="trnext"){const T=st.tr;T.i++;T.w=0;T.miss=0;T.err=null;save();render();scrollTo(0,0);return}
   if(a==="ldnew"){const best=st.ld&&Math.max(st.ld.best||0,st.ld.top||0);delete st.ld;st.ld={best};save();rer();return}
-  if(a==="ldans"){const R=st.ld;if(!R||R.pick!=null)return;R.pick=+b.dataset.i;const c=R.r[R.i][1],ok=R.pick===c;if(ok){R.sc++;R.ser++;R.top=Math.max(R.top,R.ser)}else R.ser=0;tone(ok);save();rer();if(ok){const at=R.i,sd0=R.seed;setTimeout(()=>{const r2=mgS().ld;if(r2&&r2.seed===sd0&&r2.i===at&&r2.pick!=null&&location.hash.slice(1).split("~")[0]==="detektyvas"){r2.i++;r2.pick=null;save();rer()}},900)}return}
+  if(a==="ldans"){const R=st.ld;if(!R||R.pick!=null)return;R.pick=+b.dataset.i;const c=R.r[R.i][1],ok=R.pick===c;if(ok){R.sc++;R.ser++;R.top=Math.max(R.top,R.ser)}else R.ser=0;tone(ok);save();rer();if(ok){const at=R.i,sd0=R.seed;setTimeout(()=>{const r2=mgS().ld;if(r2&&r2.seed===sd0&&r2.i===at&&r2.pick!=null&&location.hash.slice(1).split("~")[0]==="detektyvas"){r2.i++;r2.pick=null;save();rer()}},1800)}return}
   if(a==="ldnext"){const R=st.ld;R.i++;R.pick=null;save();rer();return}
 
   if(a==="fbnew"){const best=st.fb&&Math.max(st.fb.best||0,st.fb.top||0);delete st.fb;st.fb={best};save();rer();return}
-  if(a==="fbans"){const R=st.fb;if(!R||R.pick!=null)return;R.pick=+b.dataset.i;const c=fbData().w[R.r[R.i]][2],ok=R.pick===c;if(ok){R.sc++;R.ser++;R.top=Math.max(R.top,R.ser)}else R.ser=0;tone(ok);save();rer();if(ok){const at=R.i,sd0=R.seed;setTimeout(()=>{const r2=mgS().fb;if(r2&&r2.seed===sd0&&r2.i===at&&r2.pick!=null&&location.hash.slice(1).split("~")[0]==="fabrikas"){r2.i++;r2.pick=null;save();rer()}},1300)}return}
+  if(a==="fbans"){const R=st.fb;if(!R||R.pick!=null)return;R.pick=+b.dataset.i;const c=fbData().w[R.r[R.i]][2],ok=R.pick===c;if(ok){R.sc++;R.ser++;R.top=Math.max(R.top,R.ser)}else R.ser=0;tone(ok);save();rer();if(ok){const at=R.i,sd0=R.seed;setTimeout(()=>{const r2=mgS().fb;if(r2&&r2.seed===sd0&&r2.i===at&&r2.pick!=null&&location.hash.slice(1).split("~")[0]==="fabrikas"){r2.i++;r2.pick=null;save();rer()}},2600)}return}
   if(a==="fbnext"){const R=st.fb;R.i++;R.pick=null;save();rer();return}
   if(a==="kvnew"){delete st.kv;save();rer();return}
   if(a==="kvb"){const K=st.kv;if(!K)return;const q=kvData()[K.r[K.i]];if(K.n>=q.b.length)return;const ok=b.dataset.v===q.b[K.n];if(ok){K.n++;K.err=null}else{K.err=b.dataset.v;K.miss++}tone(ok);save();rer();return}
@@ -818,7 +818,7 @@ app.addEventListener("click",e=>{const b=e.target.closest("[data-mg]");if(!b||b.
   if(a==="sfchk"){const F2=st.sf;if(!F2)return;const v=D.mgd.sifras[F2.r[F2.i]],g=(document.getElementById("sfin")||{}).value||"";F2.g=g;const ok=g.trim().replace(/\s+/g," ").toUpperCase()===v.w;if(ok){F2.res="ok";if(!F2.tries)F2.sc++}else{F2.res="no";F2.tries++}tone(ok);save();rer();return}
   if(a==="sfnext"){const F2=st.sf;F2.i++;F2.tries=0;F2.res=null;F2.g="";save();render();scrollTo(0,0);return}
   if(a==="runew"){const best=st.ru&&Math.max(st.ru.best||0,st.ru.top||0);delete st.ru;st.ru={best};save();rer();return}
-  if(a==="ruans"){const R=st.ru;if(!R||R.pick!=null)return;R.pick=+b.dataset.i;const c=R.r[R.i][1],ok=R.pick===c;if(ok){R.sc++;R.ser++;R.top=Math.max(R.top,R.ser)}else R.ser=0;tone(ok);save();rer();if(ok){const at=R.i,sd0=R.seed;setTimeout(()=>{const r2=mgS().ru;if(r2&&r2.seed===sd0&&r2.i===at&&r2.pick!=null&&location.hash.slice(1).split("~")[0]==="rus"){r2.i++;r2.pick=null;save();rer()}},900)}return}
+  if(a==="ruans"){const R=st.ru;if(!R||R.pick!=null)return;R.pick=+b.dataset.i;const c=R.r[R.i][1],ok=R.pick===c;if(ok){R.sc++;R.ser++;R.top=Math.max(R.top,R.ser)}else R.ser=0;tone(ok);save();rer();if(ok){const at=R.i,sd0=R.seed;setTimeout(()=>{const r2=mgS().ru;if(r2&&r2.seed===sd0&&r2.i===at&&r2.pick!=null&&location.hash.slice(1).split("~")[0]==="rus"){r2.i++;r2.pick=null;save();rer()}},1800)}return}
   if(a==="runext"){const R=st.ru;R.i++;R.pick=null;save();rer();return}
   if(a==="kknew"){delete st.kk;save();rer();return}
   if(a==="kkans")return kkAns(b.dataset.v);

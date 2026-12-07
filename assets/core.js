@@ -163,7 +163,7 @@ function docAtsakymai(D,seed,paperAns){let n=0;const M=/^mat/.test(D.key||"");co
   <p>${D.levels?"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Pradinėse klasėse pažymiai nerašomi – rezultatą galima išreikšti procentais: surinkti taškai : užduočių skaičius × 100 %.":"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Įvertinimas = surinkti taškai : užduočių skaičius × 10, suapvalinta. Pvz., 17,4 iš 20 → 8,7 → 9."}</p></div>`}
 
 const LVN=["dar nenustatytas (per mažai atsakymų)","patenkinamas dar nepasiektas","patenkinamas","pagrindinis","aukštesnysis"];
-const BUILD={v:"46",d:"2026-12-07 22:55"};
+const BUILD={v:"47",d:"2026-12-08 01:31"};
 /* Versija ir atnaujinimo laikas puslapio apačioje: taip matyti, ar telefonas jau gavo naujausią versiją. */
 function verBar(){if(document.getElementById("verbar"))return;const d=document.createElement("div");d.id="verbar";d.className="verbar";
   d.innerHTML=`Versija ${BUILD.v} · atnaujinta ${BUILD.d} <button type="button" id="verup">Atnaujinti dabar</button>`;document.body.appendChild(d);

@@ -600,7 +600,7 @@ details.pad>summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;
 .done-msg.rsno{color:var(--no)}
 .fbbelt{font-size:26px;text-align:center;margin:8px 0 14px;padding:12px;border-radius:14px;background:repeating-linear-gradient(90deg,var(--soft) 0 18px,var(--card) 18px 36px);border:2px solid var(--line)}
 .fbbelt .fbok{color:var(--ok)}.fbbelt .fbfix{color:var(--no)}
-.fbm{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.fbm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fbm .opt{justify-content:center;text-align:center;white-space:nowrap}.fbm .fbwide{grid-column:span 2}
 .kvq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:18px;margin:6px 0 12px;min-height:44px}
 .kvb{padding:6px 10px;border-radius:10px;border:2px solid var(--line);font-weight:700}.kvb.ok{border-color:var(--ok);background:var(--okl)}.kvb.gap{border-style:dashed;color:var(--mute)}
 .mlpath{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:6px}
