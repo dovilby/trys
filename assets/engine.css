@@ -572,3 +572,4 @@ details.pad>summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;
 .kbt{font-weight:800;font-size:17px}
 .kbl{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 .kbl i{font-style:normal;font-weight:700;background:#eef2ff;border-radius:8px;padding:2px 8px}
+.btn[data-sayall].on{background:#fee2e2;border-color:#b91c1c;color:#991b1b}

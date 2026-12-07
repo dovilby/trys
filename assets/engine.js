@@ -82,6 +82,12 @@ const appTTS=()=>{try{return!!(window.AndroidApp&&AndroidApp.canSpeak&&AndroidAp
 const canSay=s=>D.tts&&("speechSynthesis"in window||appTTS())&&EN.test(String(s).trim())&&/[A-Za-z]{2}/.test(s);
 const say=s=>{if(!("speechSynthesis"in window)&&appTTS()){try{AndroidApp.speak(String(s).replace(/_+/g," … "),D.tts,.85)}catch(e){}return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(s).replace(/_+/g," … "));u.lang=D.tts;u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
 const SPK=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>`;
+/* „Klausyti viso eilėraščio“: antras paspaudimas sustabdo */
+let SAYALL=null;
+function sayStop(){try{if("speechSynthesis"in window)speechSynthesis.cancel()}catch(e){}try{if(window.AndroidApp&&AndroidApp.stopSpeaking)AndroidApp.stopSpeaking()}catch(e){}clearInterval(SAYALL);SAYALL=null;document.querySelectorAll("[data-sayall]").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false");b.textContent="🔈 Klausyti viso eilėraščio"})}
+function sayAll(b){if(b.classList.contains("on")){sayStop();return}sayStop();const txt=b.dataset.sayall;say(txt);b.classList.add("on");b.setAttribute("aria-pressed","true");b.textContent="⏹ Sustabdyti";const t0=Date.now(),est=txt.length*95+3000;
+  SAYALL=setInterval(()=>{const busy=("speechSynthesis"in window)?(speechSynthesis.speaking||speechSynthesis.pending):Date.now()-t0<est;if(!busy&&Date.now()-t0>1200)sayStop()},400)}
+addEventListener("hashchange",()=>{if(SAYALL)sayStop()});
 const spk=(s,label)=>canSay(s)?`<button class="spk" data-say="${esc(s)}" aria-label="Klausyti: ${esc(label||s)}">${SPK}</button>`:"";
 
 /* trupmenos */
@@ -271,7 +277,7 @@ function memo(){const due=dueKeys().filter(k=>!S.a["rv-"+k]).length,adv=advice()
   ${!S.dg||!S.dg.done?`<div class="duebox dgbox"><b>Ką jau moku? Pasitikrink per 5 minutes</b><span>${dgN()} ${klaus(dgN())} iš visų temų parodys, kurias temas jau moki, o kurias verta mokytis pirmiausia.</span><a class="btn dbtn" href="#diag">Pasitikrinti →</a></div>`:""}
   ${due?`<div class="duebox"><b>Šiandien pakartok ${due} ${due===1?"užduotį":"užduotis"}</b><span>Tai užduotys, kuriose anksčiau suklydai.</span><a class="btn dbtn" href="#kartoti">Kartoti →</a></div>`:""}
   ${D.tts&&!("speechSynthesis"in window)&&!appTTS()?`<p class="tip nosay">🔈 Šiame įrenginyje tarimo (balso) mygtukai nerodomi, nes ${window.AndroidApp?"programėlės versija per sena – atsisiųskite ir įdiekite naujausią programėlę iš tos pačios nuorodos":"naršyklė neturi balso – atidarykite svetainę Chrome naršyklėje"}.</p>`:""}
-  <div class="memo">${D.memo.map((m,mi)=>`<section class="mc" id="m${mi}"><h3>${F(m.h)}</h3>${m.tb?`<div class="scroll"><table>${m.tb.map((r,ri)=>`<tr>${r.map((c,ci)=>ri===0&&m.th?`<th>${fmt(c)}</th>`:`<td>${fmt(c)} ${m.say&&m.say.includes(ci)?spk(String(c).replace(/<[^>]+>/g,"")):""}</td>`).join("")}</tr>`).join("")}</table></div>`:""}${m.li?`<ul>${m.li.map(x=>`<li>${fmt(x)}${m.sayli?spk(String(x).split(" – ")[0].replace(/<[^>]+>/g,"").replace(/[“”„"]/g,"").trim()):""}</li>`).join("")}</ul>`:""}${m.sayall&&canSay(m.sayall)?`<div class="row noprint"><button class="btn ghost sm" data-say="${esc(m.sayall)}">🔈 Klausyti viso eilėraščio</button></div>`:""}${m.fig?U.figHtml(m.fig):""}</section>`).join("")}</div>
+  <div class="memo">${D.memo.map((m,mi)=>`<section class="mc" id="m${mi}"><h3>${F(m.h)}</h3>${m.tb?`<div class="scroll"><table>${m.tb.map((r,ri)=>`<tr>${r.map((c,ci)=>ri===0&&m.th?`<th>${fmt(c)}</th>`:`<td>${fmt(c)} ${m.say&&m.say.includes(ci)?spk(String(c).replace(/<[^>]+>/g,"")):""}</td>`).join("")}</tr>`).join("")}</table></div>`:""}${m.li?`<ul>${m.li.map(x=>`<li>${fmt(x)}${m.sayli?spk(String(x).split(" – ")[0].replace(/<[^>]+>/g,"").replace(/[“”„"]/g,"").trim()):""}</li>`).join("")}</ul>`:""}${m.sayall&&canSay(m.sayall)?`<div class="row noprint"><button class="btn ghost sm" data-sayall="${esc(m.sayall)}" aria-pressed="false">🔈 Klausyti viso eilėraščio</button></div>`:""}${m.fig?U.figHtml(m.fig):""}</section>`).join("")}</div>
   <div class="noprint">
   ${adv.length?`<div class="plan"><b>Patarimas:</b> pakartok ${adv.slice(0,3).map(a=>`<a href="#${a.id}">${esc(a.n)}</a> (${a.w} ${klaid(a.w)})`).join(", ")}.</div>`:""}
   <h2>Užduotys</h2><div class="grid">${D.topics.map((t,i)=>{const s=stat(topicKeys(t)),h=stat(hardKeys(t));return`<a class="tc tct" style="--tc:${tcol(i)}" href="#${t.id}"><b>${i+1}. ${esc(t.n)}</b><span>${s.d} iš ${s.n} atlikta${h.n?` · sudėtingesnių ${h.d} iš ${h.n}`:""}</span><div class="bar"><i style="width:${s.d/s.n*100}%"></i></div><div class="stars">${stars(s.d?s.k/s.n:0)}</div></a>`}).join("")}
@@ -623,7 +629,7 @@ function krRows(){const m=(D.memo||[]).find(x=>Array.isArray(x.tb)&&x.tb.length=
 function mgKR(){const st=mgS(),rows=krRows();if(!rows)return"<p>Šis žaidimas šiam dalykui neskirtas.</p>";
   if(!st.kr||!Array.isArray(st.kr.r)){const L=[];rows[0].forEach((l,j)=>{L.push([0,j]);if(rows[1][j])L.push([1,j])});const sd=newSeed();st.kr={seed:sd,i:0,sc:0,pick:null,r:shuf(L,sd+"kr").map(x=>x[0])};save()}
   const K=st.kr,N=K.r.length;
-  const head=mgHead("Garsų krepšiai","Kur dėsi raidę? Skardžiuosius priebalsius – į kairįjį krepšį, dusliuosius – į dešinįjį. Kartu įsimink jų poras.",K.i,N,K.sc);
+  const head=mgHead("Garsų krepšiai","Kur dėsi raidę? Skardžiuosius priebalsius – į kairįjį krepšį, dusliuosius – į dešinįjį. Teisingai įdėjus, kita raidė atsiras pati. Kartu įsimink jų poras.",K.i,N,K.sc);
   const placed=[[],[]];K.r.slice(0,K.i).forEach(([sd,j])=>placed[sd].push(rows[sd][j]));
   const bask=(side,lab)=>`<button class="kbask ${K.pick===side?(K.r[K.i]&&K.r[K.i][0]===side?"right":"wrong"):""}" data-mg="kpick" data-i="${side}" ${K.pick!=null||K.i>=N?"disabled":""}><span class="kbt">🧺 ${lab}</span><span class="kbl">${placed[side].map(x=>`<i>${esc(x)}</i>`).join("")||"&nbsp;"}</span></button>`;
   const baskets=`<div class="kbaskets">${bask(0,"Skardieji")}${bask(1,"Duslieji")}</div>`;
@@ -653,7 +659,7 @@ app.addEventListener("click",e=>{const b=e.target.closest("[data-mg]");if(!b||b.
   if(a==="rans"){const R=st.ra;if(!R||R.pick!=null)return;const q=rsGet(R.r[R.i]);if(!q)return;R.pick=+b.dataset.i;const ok=q.o[R.pick]===q.a;if(ok){R.sc++;R.ser++;R.top=Math.max(R.top,R.ser)}else R.ser=0;tone(ok);save();rer();return}
   if(a==="rnext"){const R=st.ra;R.i++;R.pick=null;save();render();scrollTo(0,0);return}
   if(a==="knew"){delete st.kr;save();rer();return}
-  if(a==="kpick"){const K=st.kr;if(!K||K.pick!=null||K.i>=K.r.length)return;K.pick=+b.dataset.i;const ok=K.pick===K.r[K.i][0];if(ok)K.sc++;tone(ok);save();rer();return}
+  if(a==="kpick"){const K=st.kr;if(!K||K.pick!=null||K.i>=K.r.length)return;K.pick=+b.dataset.i;const ok=K.pick===K.r[K.i][0];if(ok)K.sc++;tone(ok);save();rer();if(ok){const at=K.i,sd0=K.seed;setTimeout(()=>{const k2=mgS().kr;if(k2&&k2.seed===sd0&&k2.i===at&&k2.pick!=null&&location.hash.slice(1).split("~")[0]==="krepsiai"){k2.i++;k2.pick=null;save();rer()}},1300)}return}
   if(a==="knext"){const K=st.kr;K.i++;K.pick=null;save();rer();return}
   if(a==="qstart")return qkStart();
   if(a==="qans"){if(!QK||QK.over||QK.pick!=null)return;const i=+b.dataset.i,ok=QK.q.o[i]===QK.q.a;QK.n++;if(ok)QK.ok++;QK.pick=i;tone(ok);rer();setTimeout(()=>{if(!QK||QK.over)return;qkNext();if(location.hash.slice(1).split("~")[0]==="greitukai")rer()},ok?350:1100);return}});
@@ -681,7 +687,8 @@ const hint=(el,msg)=>{const h=el.querySelector(":scope > .hint");h.textContent=m
 const copy=async(txt,el,msg)=>{try{await navigator.clipboard.writeText(txt);if(el){el.textContent=msg;el.hidden=false}}catch(e){if(el){el.textContent="Nepavyko nukopijuoti – pažymėk tekstą ir nukopijuok ranka.";el.hidden=false}}};
 
 app.addEventListener("click",async e=>{
-  const sp=e.target.closest("[data-say]");if(sp){say(sp.dataset.say);return}
+  const sa=e.target.closest("[data-sayall]");if(sa){sayAll(sa);return}
+  const sp=e.target.closest("[data-say]");if(sp){if(SAYALL)sayStop();say(sp.dataset.say);return}
   if(Date.now()-SKIPCLICK<450&&e.target.closest(".fc3"))return;
   const b=e.target.closest("[data-act]");if(!b)return;const act=b.dataset.act;
   if(act==="pgt"){pgTap(+b.dataset.v);return}
