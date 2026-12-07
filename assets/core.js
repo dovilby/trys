@@ -44,7 +44,7 @@ function ansText(t,seed){const k=kind(t);
   if(k==="fr")return t.a[1]?"{"+frStr(t.a)+"}"+(t.u?" "+t.u:""):frStr(t.a)+(t.u?" "+t.u:"");
   if(k==="match"){const R=shuf(t.p.map(x=>x[1]),seed||"");return t.p.map((p,i)=>`${i+1}–${"ABCDEFGH"[R.findIndex(r=>r[1]===i)]}`).join(", ")}
   if(k==="order"){const C=shuf(t.items,seed||"");return t.items.map((_,i)=>"ABCDEFGH"[C.findIndex(c=>c[1]===i)]).join(" → ")}
-  if(k==="sort")return t.g.map((g,gi)=>g+": "+t.items.filter(x=>x[1]===gi).map(x=>x[0]).join(", ")).join("; ");
+  if(k==="sort")return t.g.map((g,gi)=>g+": "+t.items.filter(x=>x[1]===gi).map(x=>/_/.test(x[0])&&/^[a-ząčęėįšųūž]{1,4}$/i.test(g)?x[0].replace("_",g):x[0]).join(", ")).join("; ");
   if(k==="tap")return`${t.t[t.a].replace(/[.,!?:;„“]/g,"")} → ${t.fix}`;
   if(k==="line"){if(!seed)return t.items.map(x=>x[1]+" – "+x[0]).join("; ");const C=shuf(t.items,seed);return t.items.map((x,i)=>x[1]+" – "+"ABCDEFGH"[C.findIndex(c=>c[1]===i)]+" ("+x[0]+")").join("; ")}
   if(k==="cross")return t.rows.map((r,i)=>`${i+1}. ${r.a}`).join("; ")+"; žodis "+t.kw;
@@ -153,7 +153,7 @@ function docAtsakymai(D,seed,paperAns){let n=0;const M=/^mat/.test(D.key||"");co
   <p>${D.levels?"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Pradinėse klasėse pažymiai nerašomi – rezultatą galima išreikšti procentais: surinkti taškai : užduočių skaičius × 100 %.":"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Įvertinimas = surinkti taškai : užduočių skaičius × 10, suapvalinta. Pvz., 17,4 iš 20 → 8,7 → 9."}</p></div>`}
 
 const LVN=["dar nenustatytas (per mažai atsakymų)","patenkinamas dar nepasiektas","patenkinamas","pagrindinis","aukštesnysis"];
-const BUILD={v:"40",d:"2026-12-07 07:57"};
+const BUILD={v:"41",d:"2026-12-07 14:35"};
 /* Versija ir atnaujinimo laikas puslapio apačioje: taip matyti, ar telefonas jau gavo naujausią versiją. */
 function verBar(){if(document.getElementById("verbar"))return;const d=document.createElement("div");d.id="verbar";d.className="verbar";
   d.innerHTML=`Versija ${BUILD.v} · atnaujinta ${BUILD.d} <button type="button" id="verup">Atnaujinti dabar</button>`;document.body.appendChild(d);
