@@ -540,3 +540,14 @@ details.pad>summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;
 .qkopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qkopts .opt{font-size:21px;min-height:64px;justify-content:center;text-align:center}
 .mgcard .btn:disabled{opacity:.45;cursor:default}
 .sum1 section.wtb{column-span:all}
+
+/* Išasmenavimo lentelė */
+.cjt{border-collapse:collapse;width:100%;max-width:420px;margin:6px 0}
+.cjt th{text-align:left;font-weight:700;padding:4px 10px 4px 0;white-space:nowrap;width:30%;vertical-align:bottom;padding-bottom:14px;font-size:18px}
+.cjt td{padding:4px 0}
+.cjt .inp{width:100%;box-sizing:border-box;min-height:44px}
+.cjt .inp.cj-ok{border-color:#15803d;background:#f0fdf4}
+.cjt .inp.cj-no{border-color:#b91c1c;background:#fef2f2}
+.cjfix{display:block;font-size:.92em;color:#15803d;margin-top:2px}
+.cjbar{margin-top:6px}
+.pcj td{height:40px;vertical-align:bottom}

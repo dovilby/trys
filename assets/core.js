@@ -31,7 +31,7 @@ const left=x=>{if(!x.d)return"";const n=daysTo(x.d2||x.d),m=daysTo(x.d);if(n<0)r
 const KT_MIN=30;
 const TEST_K=["ch","tf","in","fr","mp","match","order","sort","tap","line"];
 const KTN=D=>(D&&D.ktn)||20;
-function pickTest(D,seed,n){n=n||KTN(D);const per=D.topics.map((t,ti)=>shuf(t.q.map((q,qi)=>[ti,qi]).filter(([,qi])=>TEST_K.includes(kind(t.q[qi]))),seed+"-"+ti).map(x=>x[0]));
+function pickTest(D,seed,n){n=n||KTN(D);const per=D.topics.map((t,ti)=>shuf(t.q.map((q,qi)=>[ti,qi]).filter(([,qi])=>!t.notest&&TEST_K.includes(kind(t.q[qi]))),seed+"-"+ti).map(x=>x[0]));
   const out=[];let r=0;while(out.length<n&&per.some(p=>p.length>r)){per.forEach(p=>{if(out.length<n&&p[r])out.push(p[r])});r++}return out}
 
 /* Teisingas atsakymas tekstu (atsakymų lapui ir ataskaitoms) */
@@ -40,6 +40,7 @@ function ansText(t,seed){const k=kind(t);
   if(k==="tf")return t.a?"Taip":"Ne";
   if(k==="mp")return t.a;
   if(k==="in")return t.a[0];
+  if(k==="cj")return t.cj.map(r=>r[0]+" – "+r[1][0]).join("; ");
   if(k==="fr")return t.a[1]?"{"+frStr(t.a)+"}"+(t.u?" "+t.u:""):frStr(t.a)+(t.u?" "+t.u:"");
   if(k==="match"){const R=shuf(t.p.map(x=>x[1]),seed||"");return t.p.map((p,i)=>`${i+1}–${"ABCDEFGH"[R.findIndex(r=>r[1]===i)]}`).join(", ")}
   if(k==="order"){const C=shuf(t.items,seed||"");return t.items.map((_,i)=>"ABCDEFGH"[C.findIndex(c=>c[1]===i)]).join(" → ")}
@@ -60,6 +61,7 @@ function qPrint(t,seed,o){o=o||{};const k=kind(t),L="ABCDEFGHIJKLMNOP";let q=fmt
   else if(k==="match"){const R=shuf(t.p.map(x=>x[1]),seed);b=`<table class="pt"><tr><td>${t.p.map((p,i)=>`${i+1}. ${fmt(esc(p[0]))}`).join("<br>")}</td><td>${R.map(([r],i)=>`${L[i]}) ${fmt(esc(r))}`).join("<br>")}</td></tr></table><div>Atsakymas: ${t.p.map((_,i)=>`${i+1}–___`).join("  ")}</div>`}
   else if(k==="order"){const C=shuf(t.items,seed);b=`<div>${C.map(([c],i)=>`${L[i]}) ${fmt(esc(c))}`).join("<br>")}</div><div>Tvarka (įrašyk raides): ${t.items.map(()=>"____").join(" → ")}</div>`}
   else if(k==="sort"){const cnt=t.g.map((_,gi)=>t.items.filter(x=>x[1]===gi).length),rows=Math.max(3,Math.max(...cnt)+1);b=`<div>${t.items.map((x,i)=>`<span class="psi">${L[i]}) ${fmt(esc(x[0]))}</span>`).join(" ")}</div><div>Įrašyk <b>raides</b> (A, B, C…) į tinkamą lentelės stulpelį:</div><table class="pt pgrid psort" style="width:100%;table-layout:fixed"><colgroup>${t.g.map(()=>`<col style="width:${(100/t.g.length).toFixed(2)}%">`).join("")}</colgroup><tr>${t.g.map(g=>`<th>${esc(g)}</th>`).join("")}</tr>${Array(rows).fill(`<tr>${t.g.map(()=>"<td>&nbsp;</td>").join("")}</tr>`).join("")}</table>`}
+  else if(k==="cj")b=`<table class="pt pgrid pcj" style="width:100%;table-layout:fixed"><colgroup><col style="width:28%"><col style="width:72%"></colgroup>${t.cj.map(r=>`<tr><td>${esc(r[0])}</td><td>&nbsp;</td></tr>`).join("")}</table>`;
   else if(k==="tap")b=`<div class="pq">${esc(t.t.join(" "))}</div><div>Pabrauk klaidą ir parašyk teisingai: <span class="pl">______________</span></div>`;
   else if(k==="line"){const C=shuf(t.items,seed);b=`<div>${C.map(([c],i)=>`${L[i]}) ${esc(c[0])}`).join("<br>")}</div><div class="pline">Prie metų įrašyk raidę: ${t.items.map(x=>`<span class="nowrap">${esc(x[1])} – ____</span>`).join(";  ")}</div>`}
   else if(k==="open"){const m=/(\d+)\s*(–\s*\d+\s*)?sakin/.exec(t.q||""),n=m?Math.max(3,+m[1]+1):4;b=Array(n).fill(`<div class="pl wide"></div>`).join("")}
@@ -67,7 +69,7 @@ function qPrint(t,seed,o){o=o||{};const k=kind(t),L="ABCDEFGHIJKLMNOP";let q=fmt
   return`<div class="pqn">${q}</div>${fig}${b}`}
 function testTasks(D,seed){const st=String(seed),v2=/-2$/.test(st),base=v2?parseInt(st,10):seed,items=pickTest(D,base);if(!v2)return items.map(([ti,qi])=>D.topics[ti].q[qi]);
   const used=new Set(items.map(([ti,qi])=>ti+":"+qi)),sig=q=>JSON.stringify(q),seen=new Set(items.map(([ti,qi])=>sig(D.topics[ti].q[qi])));
-  const spare=D.topics.map((t,ti)=>shuf(t.q.map((q,qi)=>[ti,qi]).filter(([,qi])=>!used.has(ti+":"+qi)&&TEST_K.includes(kind(t.q[qi]))),base+"-v2-"+ti).map(x=>x[0]));
+  const spare=D.topics.map((t,ti)=>shuf(t.q.map((q,qi)=>[ti,qi]).filter(([,qi])=>!t.notest&&!used.has(ti+":"+qi)&&TEST_K.includes(kind(t.q[qi]))),base+"-v2-"+ti).map(x=>x[0]));
   return items.map(([ti,qi])=>{const q=D.topics[ti].q[qi],kq=kind(q);let c=q.alt&&kind(q.alt)===kq&&!seen.has(sig(q.alt))?q.alt:null;
     const sp=spare[ti];if(!c){const ix=sp.findIndex(([a,b])=>kind(D.topics[a].q[b])===kq&&!seen.has(sig(D.topics[a].q[b])));if(ix>=0){const [a,b]=sp.splice(ix,1)[0];c=D.topics[a].q[b]}}
     if(!c&&q.alt&&TEST_K.includes(kind(q.alt))&&!seen.has(sig(q.alt)))c=q.alt;
@@ -151,7 +153,7 @@ function docAtsakymai(D,seed,paperAns){let n=0;const M=/^mat/.test(D.key||"");co
   <p>${D.levels?"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Pradinėse klasėse pažymiai nerašomi – rezultatą galima išreikšti procentais: surinkti taškai : užduočių skaičius × 100 %.":"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Įvertinimas = surinkti taškai : užduočių skaičius × 10, suapvalinta. Pvz., 17,4 iš 20 → 8,7 → 9."}</p></div>`}
 
 const LVN=["dar nenustatytas (per mažai atsakymų)","patenkinamas dar nepasiektas","patenkinamas","pagrindinis","aukštesnysis"];
-const BUILD={v:"37",d:"2026-12-07 01:41"};
+const BUILD={v:"38",d:"2026-12-07 02:14"};
 /* Versija ir atnaujinimo laikas puslapio apačioje: taip matyti, ar telefonas jau gavo naujausią versiją. */
 function verBar(){if(document.getElementById("verbar"))return;const d=document.createElement("div");d.id="verbar";d.className="verbar";
   d.innerHTML=`Versija ${BUILD.v} · atnaujinta ${BUILD.d} <button type="button" id="verup">Atnaujinti dabar</button>`;document.body.appendChild(d);
