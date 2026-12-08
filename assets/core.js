@@ -16,7 +16,7 @@ const shuf=(arr,seed)=>{const a=arr.map((x,i)=>[x,i]);let h=hash(seed)||1;for(le
 /* Rūšiavimo eilučių tvarka: sumaišoma taip, kad nebūtų „pirma visi vieni, paskui visi kiti“ ir ilgų vienodų atsakymų serijų. */
 const sortOrd=items=>{const n=items.length,seed=items.map(x=>x[0]).join("|");let best=null,bs=1e9;
   for(let t=0;t<60;t++){const o=shuf(items,seed+"#"+t).map(x=>x[1]),g=o.map(i=>items[i][1]);let run=1,mx=1,ch=0;for(let k=1;k<n;k++){if(g[k]===g[k-1]){run++;mx=Math.max(mx,run)}else{run=1;ch++}}
-    const sc=mx*10+(ch===n-1&&n>3?5:0)+(o.every((v,k)=>v===k)?50:0);if(sc<bs){bs=sc;best=o}if(mx<=2&&!(ch===n-1&&n>3))break}
+    let r2=0;for(let k=1;k<n;k++)if(g[k]===g[k-1])r2++;const alt=ch===n-1&&n>3,sc=mx*10+(alt?25:0)+(o.every((v,k)=>v===k)?50:0)+(r2>2?3:0);if(sc<bs){bs=sc;best=o}if(mx<=2&&!alt&&r2<=2)break}
   return best||items.map((_,i)=>i)};
 const kind=t=>t.k||"ch";
 const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
@@ -168,7 +168,7 @@ function docAtsakymai(D,seed,paperAns){let n=0;const M=/^mat/.test(D.key||"");co
   <p>${D.levels?"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Pradinėse klasėse pažymiai nerašomi – rezultatą galima išreikšti procentais: surinkti taškai : užduočių skaičius × 100 %.":"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Įvertinimas = surinkti taškai : užduočių skaičius × 10, suapvalinta. Pvz., 17,4 iš 20 → 8,7 → 9."}</p></div>`}
 
 const LVN=["dar nenustatytas (per mažai atsakymų)","patenkinamas dar nepasiektas","patenkinamas","pagrindinis","aukštesnysis"];
-const BUILD={v:"48",d:"2026-12-08 09:23"};
+const BUILD={v:"49",d:"2026-12-08 10:26"};
 /* Versija ir atnaujinimo laikas puslapio apačioje: taip matyti, ar telefonas jau gavo naujausią versiją. */
 function verBar(){if(document.getElementById("verbar"))return;const d=document.createElement("div");d.id="verbar";d.className="verbar";
   d.innerHTML=`Versija ${BUILD.v} · atnaujinta ${BUILD.d} <button type="button" id="verup">Atnaujinti dabar</button>`;document.body.appendChild(d);

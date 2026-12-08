@@ -10,7 +10,11 @@ if(D.kv&&S.kv!==D.kv){if(S.kv!==undefined||S.kt||S.dg||S.mix||S.kl){if(S.kt)S.kt
 let NOTES=ls.get(NK)||"",ONLYWRONG=false,TIMER=null,LASTKEY=null;
 const save=()=>ls.set(K,JSON.stringify(S));
 const F=s=>fmt(esc(s));
-const norm=(s,cs)=>{s=String(s).replace(/[„“”"'.,!?;:()–—-]/g," ").replace(/\s+/g," ").trim().replace(/\s*=\s*/g,"=").replace(/(\d) (?=\d)/g,"$1");return cs?s:s.toLowerCase()};
+function dotEnd(x){x=String(x);return/[.!?…]$/.test(x.trim())?x:x+"."}
+function kqF(n){return n%10===1&&n%100!==11?0:n%10>=2&&n%10<=9&&!(n%100>=11&&n%100<=19)?1:2}
+function kqW(n){return n+" "+["klausimas","klausimai","klausimų"][kqF(n)]}
+function kqH(n){return n+" "+["sunkesnis klausimas","sunkesni klausimai","sunkesnių klausimų"][kqF(n)]}
+const norm=(s,cs)=>{s=String(s).replace(/[„“”"'’‘ʼ´`.,!?;:()–—-]/g," ").replace(/\s+/g," ").trim().replace(/\s*=\s*/g,"=").replace(/(\d) (?=\d)/g,"$1");return cs?s:s.toLowerCase()};
 const up=s=>String(s||"").toLocaleUpperCase("lt").trim();
 const LBL={mp:"Paliesk žemėlapyje",ch:"Pasirink",tf:"Taip ar ne?",in:"Įrašyk",fr:"Apskaičiuok",match:"Sujunk poras",order:"Sudėliok eilės tvarka",sort:"Surūšiuok",open:"Atsakyk savais žodžiais",tap:"Rask klaidą",cross:"Kryžiažodis",line:"Laiko juosta",cj:"Išasmenuok"};
 const AUTO=["ch","tf","in","fr","mp","cj"];
@@ -91,7 +95,7 @@ function sayStop(){try{if("speechSynthesis"in window)speechSynthesis.cancel()}ca
 function sayAll(b){if(b.classList.contains("on")){sayStop();return}sayStop();const txt=b.dataset.sayall;say(txt);b.classList.add("on");b.setAttribute("aria-pressed","true");b.textContent="⏹ Sustabdyti";const t0=Date.now(),est=txt.length*95+3000;
   SAYALL=setInterval(()=>{const busy=("speechSynthesis"in window)?(speechSynthesis.speaking||speechSynthesis.pending):Date.now()-t0<est;if(!busy&&Date.now()-t0>1200)sayStop()},400)}
 addEventListener("hashchange",()=>{if(SAYALL)sayStop()});
-const spk=(s,label)=>canSay(s)?`<button class="spk" data-say="${esc(s)}" aria-label="Klausyti: ${esc(label||s)}">${SPK}</button>`:"";
+const spk=(s,label)=>{s=String(s);if(!canSay(s)&&s.includes(" → "))s=s.split(" → ")[0].trim();return canSay(s)?`<button class="spk" data-say="${esc(s)}" aria-label="Klausyti: ${esc(label||s)}">${SPK}</button>`:""};
 
 /* trupmenos */
 const frParse=(w,n,d)=>{w=String(w||"").trim();n=String(n||"").trim();d=String(d||"").trim();if(![w,n,d].every(x=>x===""||/^\d+$/.test(x)))return null;if(!w&&!n)return null;if(n&&!d||!n&&d)return null;const W=+w||0,N=+n||0,Dd=+d||1;if(Dd===0)return null;return{W,N,D:Dd,v:[W*Dd+N,Dd]}};
@@ -112,8 +116,9 @@ function dedup(fb,w){if(!fb||!w)return[fb,w];const nw=norm(w);if(norm(fb).includ
   const na=norm(fb.replace(/^Teisingai:\s*/,""));return na.length>=4&&nw.includes(na)?["",w]:[fb,w]}
 function hiQ(h){const m=/^([\s\S]*?[.!“”"»]\s+)([A-ZĄČĘĖĮŠŲŪŽ][^.!?“”<>:]{2,}\?)\s*$/.exec(h);if(!m)return h;const pre=m[1].replace(/<[^>]+>/g,"").trim();return pre.length>15&&!/(^|\s)[a-ząčęėįšųūž]{1,4}\.$/.test(pre)?`${m[1]}<br><span class="qk">${m[2]}</span>`:h}
 /* Sujunk: atsakymų pasirinkimo langas (vietoj įprasto sąrašo), kad trupmenos ir kiti ženklai būtų rodomi taip pat kaip užduotyje */
+function kbRestore(){const B=S.kbak||{};Object.keys(B).forEach(k=>{if(!S.a[k])S.a[k]=B[k]});S.kbak={};save()}
 function closePick(){const o=document.getElementById("mpick");if(o){o.remove();document.body.classList.remove("mpopen")}}
-function openPick(card,key,t,j){closePick();const pk=S.t[key]||{},cur=pk[j];const R=shuf(t.p.map(x=>x[1]),key),own=ri=>{const jj=Object.keys(pk).find(x=>+x!==j&&pk[x]!=null&&+pk[x]===ri);return jj==null?null:+jj};
+function openPick(card,key,t,j){closePick();const pk=S.t[key]||{},cur=pk[j];const own0=ri=>Object.keys(pk).some(x=>+x!==j&&pk[x]!=null&&+pk[x]===ri),R0=shuf(t.p.map(x=>x[1]),key),R=[...R0.filter(([,ri])=>!own0(ri)),...R0.filter(([,ri])=>own0(ri))],own=ri=>{const jj=Object.keys(pk).find(x=>+x!==j&&pk[x]!=null&&+pk[x]===ri);return jj==null?null:+jj};
   const o=document.createElement("div");o.id="mpick";o.className="msheet";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
   o.innerHTML=`<div class="msbox"><div class="msh"><span>Pasirink atsakymą:</span><b>${F(t.p[j][0])}</b></div><div class="mslist">${R.map(([r,ri])=>{const ow=own(ri);return`<button type="button" class="mopt ${cur!=null&&+cur===ri?"on":""} ${ow!=null?"used":""}" data-pick="${ri}">${F(r)}${ow!=null?`<small class="mown">dabar prie „${esc(U.plain(t.p[ow][0]))}“ – ${cur!=null?"sukeisime vietomis":"perkelsime čia"}</small>`:""}</button>`}).join("")}</div><div class="msfoot">${cur!=null?`<button type="button" class="btn ghost sm" data-pick="">Išvalyti</button>`:""}<button type="button" class="btn ghost sm" data-pick="x">Atšaukti</button></div></div>`;
   document.body.appendChild(o);document.body.classList.add("mpopen");U.fitEq&&U.fitEq(o);
@@ -159,7 +164,7 @@ function body(t,key,o){
     const long=t.o.some(x=>U.plain(x).length>14),O=t.o.length>=4&&!(t.fig&&t.fig.map)?shuf(t.o,key).map(x=>x[0]):t.o;
     const osay=!ex&&t.osay&&D.tts&&O.every(x=>canSay(U.plain(x)));
     b=`<div class="opts ${long||osay?"col":""}">${O.map(x=>{const btn=`<button class="opt ${show&&x===t.a?"right":""} ${show&&x===st.v&&!ok?"wrong":""} ${ex&&done&&x===st.v?"sel":""} ${hp&&x===pw?"prevw":""}" data-act="ch" data-v="${esc(x)}" ${done?"disabled":""}>${F(x)}</button>`;return osay?`<span class="optw">${btn}${spk(U.plain(x))}</span>`:btn}).join("")}</div>`;
-    if(show&&!ok)fb="Teisingai: "+(t.a==="nieko"?"nieko nerašome":t.a)+".";
+    if(show&&!ok)fb=dotEnd("Teisingai: "+(t.a==="nieko"?"nieko nerašome":t.a));
   }else if(k==="tf"){
     p=F(t.q);
     b=`<div class="tfrow">${[[true,"Taip"],[false,"Ne"]].map(([v,l])=>`<button class="opt tfb ${show&&v===t.a?"right":""} ${show&&v===st.v&&!ok?"wrong":""} ${ex&&done&&v===st.v?"sel":""} ${hp&&v===pw?"prevw":""}" data-act="tf" data-v="${v?1:0}" ${done?"disabled":""}>${l}</button>`).join("")}</div>`;
@@ -167,8 +172,8 @@ function body(t,key,o){
   }else if(k==="in"){
     const val=done?st.v:(tmp||"");
     p=F(t.q);
-    b=`<div class="inrow"><input class="inp" data-in="${key}" value="${esc(val)}" ${done?"disabled":""} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" ${/^[\d\s]+$/.test(t.a[0])?'inputmode="numeric"':""} aria-label="Atsakymas">${done?"":`<button class="btn sm" data-act="in">${ex?"Atsakyti":"Tikrinti"}</button>`}</div>`;
-    if(show&&!ok)fb="Teisingai: "+t.a[0]+".";
+    b=`<div class="inrow"><input class="inp" data-in="${key}" value="${esc(val)}" ${done?"disabled":""} autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" ${/^[\d\s]+$/.test(t.a[0])?'inputmode="numeric"':""} aria-label="Atsakymas">${done?"":`<button class="btn sm" data-act="in">${ex?"Atsakyti":"Tikrinti"}</button>`}</div>`;
+    if(show&&!ok)fb=dotEnd("Teisingai: "+t.a[0]);
     if(show&&ok&&st.note)fb=st.note;
     if(show)b+=spk(t.a[0],"atsakymas");
   }else if(k==="fr"){
@@ -177,14 +182,14 @@ function body(t,key,o){
     if(show&&!ok)fb=(st.msg?st.msg+" ":"")+"Teisingai: "+(t.a[1]?"{"+U.frStr(t.a)+"}":U.frStr(t.a))+(t.u?" "+t.u:"")+".";
   }else if(k==="cj"){
     const v=done?st.v:(tmp||t.cj.map(()=>""));p=F(t.q);
-    b=`<table class="cjt">${t.cj.map((r,i)=>{const g=show&&cjOk(r,v[i]);return`<tr><th scope="row">${esc(r[0])}</th><td><input class="inp cji ${show?(g?"cj-ok":"cj-no"):""}" data-cj="${i}" value="${esc(v[i]||"")}" ${done?"disabled":""} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="${i<t.cj.length-1?"next":"done"}" aria-label="${esc(r[0])}">${show&&!g?`<span class="cjfix">Teisingai: <b>${esc(r[1][0])}</b></span>`:""}</td></tr>`}).join("")}</table>${done?"":`<div class="cjbar"><button class="btn sm" data-act="cj">${ex?"Atsakyti":"Tikrinti"}</button></div>`}`;
+    b=`<table class="cjt">${t.cj.map((r,i)=>{const g=show&&cjOk(r,v[i]);return`<tr><th scope="row">${esc(r[0])}</th><td><input class="inp cji ${show?(g?"cj-ok":"cj-no"):""}" data-cj="${i}" value="${esc(v[i]||"")}" ${done?"disabled":""} autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="${i<t.cj.length-1?"next":"done"}" aria-label="${esc(r[0])}">${show&&!g?`<span class="cjfix">Teisingai: <b>${esc(r[1][0])}</b></span>`:""}</td></tr>`}).join("")}</table>${done?"":`<div class="cjbar"><button class="btn sm" data-act="cj">${ex?"Atsakyti":"Tikrinti"}</button></div>`}`;
     if(show&&!ok&&!t.w)fb="Teisingai: "+t.cj.map(r=>r[0].split(",")[0].toLowerCase()+" "+r[1][0]).join(", ")+".";
   }else if(k==="match"){
     p=F(t.q);const R=shuf(t.p.map(x=>x[1]),key),pk=done?st.v:(tmp||{});
     b=`<div class="mlist">`+t.p.map((pr,j)=>{const v=pk[j];const good=show&&+v===j;
       return`<div class="mrow ${hp&&pw[j]!=null&&+pw[j]!==j?"prevw":""}"><span class="ml">${F(pr[0])} ${spk(pr[0])}</span><span class="arr" aria-hidden="true">→</span><button type="button" class="msel ${v!==undefined&&v!==null?"has":""}" data-act="mopen" data-m="${j}" ${done?"disabled":""} aria-haspopup="dialog" aria-label="${esc(U.plain(pr[0]))} – pasirink atsakymą">${v!==undefined&&v!==null&&t.p[+v]?`<span class="mv">${F(t.p[+v][1])}</span>`:`<span class="mph">pasirink...</span>`}${done?"":`<span class="chev" aria-hidden="true">▾</span>`}</button>${show?`<span class="mk ${good?"y":"n"}">${good?"✓":"✗ Teisingai: "+F(pr[1])}</span>`:""}</div>`}).join("")+`</div>`;
     if(show){const nb=t.p.filter((_,j)=>+pk[j]!==j).length;if(nb)part=`Teisingai ${t.p.length-nb} iš ${t.p.length}.`}
-    if(!done)b+=`<p class="tip">Paliesk langelį ir pasirink atsakymą. Pasirinktas atsakymas dingsta iš kitų langelių. Nori pakeisti? Paliesk langelį dar kartą.</p><div class="opts"><button class="btn sm" data-act="mc">${ex?"Atsakyti":"Tikrinti"}</button></div>`;
+    if(!done)b+=`<p class="tip">Paliesk langelį ir pasirink atsakymą. Nori pakeisti? Paliesk langelį dar kartą. Jei atsakymas jau panaudotas kitur, jie susikeis vietomis.</p><div class="opts"><button class="btn sm" data-act="mc">${ex?"Atsakyti":"Tikrinti"}</button></div>`;
   }else if(k==="order"){
     p=F(t.q);const seq=done?st.v:(tmp||[]),C=shuf(t.items,key);
     const has=x=>x!==undefined&&x!==null,full=t.items.every((_,j)=>has(seq[j]));
@@ -194,7 +199,7 @@ function body(t,key,o){
   }else if(k==="sort"){
     p=F(t.q);const pk=done?st.v:(tmp||{});
     b=`<div class="bins">${U.sortOrd(t.items).map(j=>[t.items[j][0],t.items[j][1],j]).map(([w,g,j])=>`<div class="srow ${show&&pk[j]!==g?"sbad":""}"><span class="sw">${F(w)} ${spk(w)}</span><div class="seg">${t.g.map((gn,gi)=>{const mine=pk[j]===gi,cor=gi===g;return`<button class="${mine?(show?(cor?"right":"wrong"):"sel"):""} ${show&&cor&&!mine?"right miss":""} ${hp&&pw[j]===gi&&gi!==g?"prevw":""}" data-act="sp" data-j="${j}" data-v="${gi}" ${done?"disabled":""} ${mine?'aria-pressed="true"':""}>${show&&(mine||cor)?`<span aria-hidden="true">${cor?"✓":"✗"}</span> `:""}${esc(gn)}</button>`}).join("")}</div></div>`).join("")}</div>${show&&t.items.some(([,g],j)=>pk[j]!==g)?`<p class="tip sleg"><span class="lg1">✓ tavo teisingas pasirinkimas</span><span class="lg2">✗ tavo klaida</span><span class="lg3">✓ brūkšneliais – kaip reikėjo atsakyti</span></p>`:""}`;
-    if(show){const bad=t.items.filter(([,g],j)=>pk[j]!==g);if(bad.length)part=`Teisingai ${t.items.length-bad.length} iš ${t.items.length}. Suklydai: ${bad.map(x=>U.plain(x[0])).join(", ")}.`}
+    if(show){const bad=U.sortOrd(t.items).filter(j=>pk[j]!==t.items[j][1]).map(j=>t.items[j]);if(bad.length)part=`Teisingai ${t.items.length-bad.length} iš ${t.items.length}. Suklydai: ${bad.map(x=>U.plain(x[0])).join(", ")}.`}
     if(!done)b+=`<div class="opts"><button class="btn sm" data-act="sc">${ex?"Atsakyti":"Tikrinti"}</button></div>`;
   }else if(k==="mp"){
     p=F(t.q);const M=window.MAPS||{};const names=show&&(ok||!t.alt||!!S.a[key+"-alt"]);let svg=names?(M[t.map+"_nn"]||M[t.map]||""):(M[t.map]||"");
@@ -231,7 +236,7 @@ function body(t,key,o){
   const sayQ=t.say||(t.s&&canSay(t.s)?t.s:(t.q&&canSay(t.q)?t.q:""));
   /* paaiškinimas nekartoja to, kas jau pasakyta */
   let w=t.w||"";if(k==="tf"&&show&&!ok)w=w.replace(/^(Taip|Ne)[.,!]\s*/,"");[fb,w]=dedup(fb,w);
-  const stp=!ok&&Array.isArray(t.st)&&t.st.length;const fbh=show?`<p class="fb"><b>${ok?(k==="open"?"Puiku!":"Teisingai!"):"Ne."}</b> ${stp?"Pažiūrėk, kaip spręsti – atidenk žingsnius po vieną.":`${part?`<b class="part">${esc(part)}</b> `:""}${F(fb)} ${F(w)}`}</p>${!ok&&Array.isArray(t.st)&&t.st.length?stepsHtml(t.st):""}${!ok?refHtml(t,o.ti):""}`:(ex&&done?`<div class="ktchg"><p class="tip">Atsakyta. Rezultatą pamatysi pabaigoje.</p><button class="btn ghost sm" data-act="ktchg">✎ Pakeisti atsakymą</button></div>`:"");
+  const stp=!ok&&Array.isArray(t.st)&&t.st.length;const fbh=show?`<p class="fb"><b>${ok?(k==="open"?"Puiku!":"Teisingai!"):"Ne."}</b> ${stp?"Pažiūrėk, kaip spręsti – atidenk žingsnius po vieną.":`${part?`<b class="part">${esc(part)}</b> `:""}${F(fb)} ${F(w)}`}</p>${!ok&&Array.isArray(t.st)&&t.st.length?stepsHtml(t.st):""}${!ok?refHtml(t,o.ti):""}`:(ex&&done?`<div class="ktchg"><p class="tip">Atsakyta. Rezultatą pamatysi pabaigoje.</p><button class="btn ghost sm" data-act="ktchg">✎ Pakeisti atsakymą</button></div>`:(ex&&S.kbak&&S.kbak[key]?`<div class="ktchg"><p class="tip">Keiti atsakymą. Pakeitęs spausk „Atsakyti“. Jei nesuspausi – liks buvęs atsakymas.</p><button class="btn ghost sm" data-act="ktkeep">↩ Palikti buvusį atsakymą</button></div>`:""));
   const hnt=t.hint&&!done&&!ex?(S.t[key+"-h"]?`<p class="uzu"><b>Užuomina:</b> ${F(t.hint)}</p>`:`<button class="btn ghost sm hintb" data-act="hint">Užuomina</button>`):"";
   return{k,done,ok,show,html:`${instr}<div class="qs">${k==="open"?p:hiQ(p)} ${sayQ?spk(sayQ,"užduotis"):""}</div>${t.fig&&!(ex&&t.fig.map&&t.fig.map.endsWith("_n"))?U.figHtml(t.fig):""}${hnt}${hp?prevNote(t,k,pw):""}${b}${padHtml(k,key)}<p class="hint" hidden></p>${fbh}${show?post:""}`};
 }
@@ -286,7 +291,7 @@ function memo(){const due=dueKeys().filter(k=>!S.a["rv-"+k]).length,adv=advice()
   <div class="noprint">
   ${adv.length?`<div class="plan"><b>Patarimas:</b> pakartok ${adv.slice(0,3).map(a=>`<a href="#${a.id}">${esc(a.n)}</a> (${a.w} ${klaid(a.w)})`).join(", ")}.</div>`:""}
   <h2>Užduotys</h2><div class="grid">${D.topics.map((t,i)=>{const s=stat(topicKeys(t)),h=stat(hardKeys(t));return`<a class="tc tct" style="--tc:${tcol(i)}" href="#${t.id}"><b>${i+1}. ${esc(t.n)}</b><span>${s.d} iš ${s.n} atlikta${h.n?` · sudėtingesnių ${h.d} iš ${h.n}`:""}</span><div class="bar"><i style="width:${s.d/s.n*100}%"></i></div><div class="stars">${stars(s.d?s.k/s.n:0)}</div></a>`}).join("")}
-  <a class="tc" href="#kontrolinis"><b>Bandomasis kontrolinis</b><span>${U.KTN(D)} klausimų su laikmačiu · galima atsispausdinti</span></a>${U.hasHard(D)?`<a class="tc" href="#kontrolinis-s"><b>⭐ Sudėtingesnis kontrolinis</b><span>${U.KHN(D)} sunkesnių klausimų · kai įprastas jau sekasi</span></a>`:""}
+  <a class="tc" href="#kontrolinis"><b>Bandomasis kontrolinis</b><span>${kqW(U.KTN(D))} su laikmačiu · galima atsispausdinti</span></a>${U.hasHard(D)?`<a class="tc" href="#kontrolinis-s"><b>⭐ Sudėtingesnis kontrolinis</b><span>${kqH(U.KHN(D))} · kai įprastas jau sekasi</span></a>`:""}
   <a class="tc paper" href="#lapas"><b>Ant lapo</b><span>${D.paper.length} užduotys tik popieriuje</span></a>
   <a class="tc" href="#ataskaita"><b>Ataskaita ir ženkliukai</b><span>Įvertinimas 0–10 ir siuntimas tėvams</span></a></div>
   ${D.dl?`<h2>Atsisiųsti ir spausdinti</h2><p class="tip dltip"><b>Spausdinti geriausia PDF failus</b> – jie atrodo taip pat kiekviename telefone ir kompiuteryje. Word failą galima taisyti, bet jo išdėstymas gali šiek tiek pasikeisti.</p><div class="dl">${[["santrauka","Santrauka prieš kontrolinį (1 lapas)"],["atmintine","Atmintinė"],["uzduotys","Užduočių lapas"],["kontrolinis","Kontrolinis (1 variantas)"],["kontrolinis-2","Kontrolinis (2 variantas)"],...(U.hasHard(D)?[["kontrolinis-sudetingesnis","Sudėtingesnis kontrolinis (1 variantas)"],["kontrolinis-sudetingesnis-2","Sudėtingesnis kontrolinis (2 variantas)"]]:[])].map(([f,l])=>`<div><b>${l}</b><a class="btn ghost sm" href="../atsisiusti/${D.dl}-${f}.pdf" download>PDF</a><a class="btn ghost sm" href="../atsisiusti/${D.dl}-${f}.docx" download>Word</a></div>`).join("")}</div><p class="tip">Atsakymai – tėvams, puslapyje „Tėvams“.</p>${window.AndroidApp?`<p class="tip">Programėlėje atsisiųsti failai išsaugomi telefono aplanke „Atsisiuntimai“ (Download) ir atsidaro be interneto.</p>`:"caches"in window?`<div class="dlsave"><a class="btn sm dlzip" href="../atsisiusti/${D.dl}-visi-failai.zip" download>⬇ Atsisiųsti visus šio dalyko failus</a><span class="tip" id="dlst">Vienas ZIP failas: santrauka, atmintinė, užduočių lapas ir abu kontrolinio variantai (PDF ir Word). Tinka ir telefonui, ir kompiuteriui.</span></div>`:""}`:""}
@@ -316,8 +321,8 @@ function rep(){const keys=dueKeys(),mn=U.mistakesTasks(D,S).length;
 const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 function ktKeys(){return(KT().items||[]).map((_,j)=>kpf()+j)}
 function kontrolinis(){const kt=KT();const hist=(kt&&kt.hist)||[];
-  if(!kt||!kt.items)return`<h2>${KTT()}</h2>${KM?`<div class="plan hardplan"><b>⭐ Sudėtingesnis ir ilgesnis kontrolinis</b> – tos pačios temos, bet užduotys sunkesnės: daugiau žingsnių, reikia sujungti kelias taisykles ar faktus. Skirta tiems, kam įprastas kontrolinis jau sekasi lengvai, bet spręsti gali kiekvienas.</div>`:""}<div class="plan"><b>${KM?"Kaip kontroliniame":"Kaip tikrame kontroliniame"}:</b> ${KTn()} klausimų iš visų temų. <b>Laikas – ${KTmin()} min.</b>${KM?"":" (tikras kontrolinis paprastai trunka vieną pamoką – 45 min.)."} Atsakymų iškart nerodome – rezultatą ir klaidas pamatysi pabaigoje. Laikmatis tik rodo, kiek laiko praėjo, darbo nenutraukia.</div>
-    <div class="row"><button class="btn" data-act="ktstart" data-n="${KTn()}">Pilnas: ${KTn()} klausimų, ${KTmin()} min.</button><button class="btn ghost" data-act="ktstart" data-n="10">Trumpas: 10 klausimų, 10 min.</button></div>
+  if(!kt||!kt.items)return`<h2>${KTT()}</h2>${KM?`<div class="plan hardplan"><b>⭐ Sudėtingesnis ir ilgesnis kontrolinis</b> – tos pačios temos, bet užduotys sunkesnės: daugiau žingsnių, reikia sujungti kelias taisykles ar faktus. Skirta tiems, kam įprastas kontrolinis jau sekasi lengvai, bet spręsti gali kiekvienas.</div>`:""}<div class="plan"><b>${KM?"Kaip kontroliniame":"Kaip tikrame kontroliniame"}:</b> ${kqW(KTn())} iš visų temų. <b>Laikas – ${KTmin()} min.</b>${KM?"":" (tikras kontrolinis paprastai trunka vieną pamoką – 45 min.)."} Atsakymų iškart nerodome – rezultatą ir klaidas pamatysi pabaigoje. Laikmatis tik rodo, kiek laiko praėjo, darbo nenutraukia.</div>
+    <div class="row"><button class="btn" data-act="ktstart" data-n="${KTn()}">Pilnas: ${kqW(KTn())}, ${KTmin()} min.</button><button class="btn ghost" data-act="ktstart" data-n="10">Trumpas: 10 klausimų, 10 min.</button></div>
     <h3 class="pvh">Popierinė versija</h3><p>Atsispausdink kontrolinį ir spręsk ant lapo. 1 ir 2 variantai sutampa su atsisiunčiamais PDF ir Word failais. Jei 1 variantą jau išsprendei – spausdink 2 variantą: temos tos pačios, klausimai kiti. Atsakymus tėvai ras skiltyje „Tėvams“.</p>
     <div class="row"><button class="btn ghost" data-act="ktprint" data-v="${KM?"S":""}1001">🖨 Spausdinti 1 variantą</button><button class="btn ghost" data-act="ktprint" data-v="${KM?"S":""}1001-2">🖨 Spausdinti 2 variantą</button>${KM?"":`<button class="btn ghost" data-act="ktprint">🖨 Naujas variantas</button>`}</div>
     ${!KM&&U.hasHard(D)?`<section class="hard ktharder"><h2>Nori sudėtingiau?</h2><p>Jau gerai sekasi? Išbandyk <b>sudėtingesnį ir ilgesnį kontrolinį</b> – ${U.KHN(D)} sunkesnių užduočių iš tų pačių temų.</p><a class="btn" href="#kontrolinis-s">⭐ Sudėtingesnis kontrolinis</a></section>`:""}
@@ -354,13 +359,13 @@ function diag(){const dg=S.dg;
     <div class="row"><button class="btn ghost sm" data-act="dgstart">Pasitikrinti dar kartą</button></div>`}
   const dgAns=t=>{const k=kind(t);return k==="ch"?(t.a==="nieko"?"nieko nerašome":t.a):k==="tf"?(t.a?"taip":"ne"):k==="in"?t.a[0]:k==="cj"?t.cj.map(r=>r[0].split(",")[0].toLowerCase()+" "+r[1][0]).join(", "):k==="fr"?(t.a[1]?"{"+U.frStr(t.a)+"}":U.frStr(t.a))+(t.u?" "+t.u:""):String(t.a)};
   const naCard=(t,num,ti)=>{const k=kind(t);let fig="";if(k==="mp"){const M=window.MAPS||{};fig=`<div class="fig fmap mpmap">${(M[t.map+"_nn"]||M[t.map]||"").replace(/<g class="mk" data-v="(\d+)">/g,(m,v)=>`<g class="mk ${v===String(t.a)?"right":""}" data-v="${v}">`)}</div>`}else if(t.fig&&!t.fig.map)fig=U.figHtml(t.fig);
-    const[fb,w]=dedup("Teisingai: "+dgAns(t)+".",t.w||"");
+    const[fb,w]=dedup(dotEnd("Teisingai: "+dgAns(t)),t.w||"");
     return`<div class="q bad dgna"><div class="qn"><span class="badge">${num}</span></div>${t.s&&t.q?`<div class="qi">${F(t.q)}</div>`:""}<div class="qs">${hiQ(F(t.s||t.q).replace(/(^|[^_])_(?!_)/,"$1___"))}</div>${fig}<p class="fb"><b>Neatsakei.</b> ${F(fb)} ${F(w)}</p>${refHtml(t,ti)}</div>`};
   const cardsOf=js=>js.map(j=>{const[ti,qi]=dg.items[j],t=q(ti,qi),num=`${j+1} iš ${keys.length} · ${D.topics[ti].s||D.topics[ti].n}`;return done&&!S.a[keys[j]]?naCard(t,num,ti):card(t,keys[j],num,"dg",ti,!done)}).join("");
   if(done){const wrong=dg.items.map((_,j)=>j).filter(j=>!(S.a[keys[j]]&&S.a[keys[j]].ok)),right=dg.items.map((_,j)=>j).filter(j=>S.a[keys[j]]&&S.a[keys[j]].ok);
     return`<h2>Ką jau moku?</h2>${res}${wrong.length?`<h3 class="dgerr">Tavo klaidos (${wrong.length})</h3>${cardsOf(wrong)}`:""}${right.length?`<details class="ktall"><summary>Teisingai atsakyti klausimai (${right.length})</summary>${cardsOf(right)}</details>`:""}<div class="row"><button class="btn" data-act="dgstart">Pasitikrinti dar kartą</button></div>`}
   return`<h2>Ką jau moku?</h2><div class="ktbar"><span>Atsakyta <b>${keys.filter(k=>S.a[k]).length}</b> iš ${keys.length}</span><button class="btn sm" data-act="dgend">Baigti</button></div>${cardsOf(dg.items.map((_,j)=>j))}<div class="foot"><div class="row"><button class="btn" data-act="dgend">Baigti ir pamatyti rezultatą</button></div></div>`}
-function ktEnd(){const kt=KT();kt.done=true;kt.t1=Date.now();const n=ktKeys().length,P=Math.round(ktPts()*10)/10;kt.hist.push({d:new Date().toLocaleDateString("lt-LT"),k:P,n,g:grade(P,n),sec:Math.round((kt.t1-kt.t0)/1e3)});if(!KM){const mo=month();S.mo[mo]=S.mo[mo]||{n:0,f:0,kt:[]};S.mo[mo].kt.push(grade(P,n))}save()}
+function ktEnd(){kbRestore();const kt=KT();kt.done=true;kt.t1=Date.now();const n=ktKeys().length,P=Math.round(ktPts()*10)/10;kt.hist.push({d:new Date().toLocaleDateString("lt-LT"),k:P,n,g:grade(P,n),sec:Math.round((kt.t1-kt.t0)/1e3)});if(!KM){const mo=month();S.mo[mo]=S.mo[mo]||{n:0,f:0,kt:[]};S.mo[mo].kt.push(grade(P,n))}save()}
 
 function paper(){const dn=D.paper.filter((_,i)=>S.p[i]).length;
   return`<div class="row"><h2>Ant lapo</h2><button class="btn ghost sm" data-act="print">Spausdinti užduotis</button></div>
@@ -403,7 +408,7 @@ function korteles(){const C=D.cards,n=C.length,known=C.filter((_,i)=>S.fc[i]).le
   const ctl=`<div class="opts fcopt"><button class="btn ghost sm" data-act="fcrev">${Q.rev?"↺ Rodyti klausimą pirma":"↺ Rodyti atsakymą pirma"}</button><button class="btn ghost sm" data-act="fcall">Maišyti visas iš naujo</button><button class="btn ghost sm" data-act="fcreset">↺ Pradėti iš naujo (Moki – nuo 0)</button></div>`;
   if(i===undefined){const left=n-known;return head+`<div class="fcdone"><b>${left?"Kaladė baigta!":"Puiku! Moki visas korteles!"}</b><p>${left?`Dar mokysiesi: ${left} ${left===1?"kortelė":left<10?"kortelės":"kortelių"}.`:"Prieš kontrolinį peržiūrėk jas dar kartą."}</p><div class="opts">${left?`<button class="btn" data-act="fcnew">Kartoti nemokamas (${left})</button>`:""}<button class="btn ghost" data-act="fcall">Peržiūrėti visas</button></div></div>`+ctl}
   const [a,b]=C[i],fr=Q.rev?b:a,bk=Q.rev?a:b,fl=!!Q.flip;
-  return head+`<div class="fc3 ${fl?"open":""}" style="--fc:${tcol(i)}"><button type="button" class="fci" data-act="fcflip" aria-label="${fl?"Apversti kortelę atgal":"Apversti kortelę"}"><div class="fcs fcf" aria-hidden="${fl}"><small class="fcn">${Q.rev?"Atsakymas":"Klausimas"} · liko ${Q.q.length}</small><div class="fct">${F(fr)}</div><span class="fch">Paliesk kortelę – ji apsivers ↻</span></div><div class="fcs fcb" aria-hidden="${!fl}"><small class="fcn">${Q.rev?"Klausimas":"Atsakymas"}</small><div class="fct">${F(bk)}</div><span class="fch">Paliesk – vėl matysi priekį</span></div></button></div>${Q.q.length>1?`<div class="fcnav"><button class="btn ghost sm" data-act="fcprev" aria-label="Ankstesnė kortelė">‹</button><span>Perbrauk kortelę į šoną – kaip nuotrauką</span><button class="btn ghost sm" data-act="fcnext" aria-label="Kita kortelė">›</button></div>`:""}${canSay(fr)||canSay(bk)?`<div class="opts fcsay">${spk(fr)}${fl?spk(bk):""}</div>`:""}${fcBtns(fl)}`+ctl}
+  return head+`<div class="fc3 ${fl?"open":""}" style="--fc:${tcol(i)}"><button type="button" class="fci" data-act="fcflip" aria-label="${fl?"Apversti kortelę atgal":"Apversti kortelę"}"><div class="fcs fcf" aria-hidden="${fl}"><small class="fcn">${Q.rev?"Atsakymas":"Klausimas"} · liko ${Q.q.length}</small><div class="fct">${F(fr)}</div><span class="fch">Paliesk kortelę – ji apsivers ↻</span></div><div class="fcs fcb" aria-hidden="${!fl}"><small class="fcn">${Q.rev?"Klausimas":"Atsakymas"}</small><div class="fct">${F(bk)}</div><span class="fch">Paliesk – vėl matysi priekį</span></div></button></div>${Q.q.length>1?`<div class="fcnav"><button class="btn ghost sm" data-act="fcprev" aria-label="Ankstesnė kortelė">‹</button><span>Perbrauk kortelę į šoną – kaip nuotrauką</span><button class="btn ghost sm" data-act="fcnext" aria-label="Kita kortelė">›</button></div>`:""}${spk(fr)||spk(bk)?`<div class="opts fcsay">${spk(fr)}${fl?spk(bk):""}</div>`:""}${fcBtns(fl)}`+ctl}
 /* Kopimas į viršūnę: 10 klausimų – pirmiausia iš klaidų ir dar nespręstų užduočių. Kiekvienas teisingas atsakymas – žingsnis aukštyn. */
 const KL_N=10,KLP=[[34,186],[96,176],[150,164],[112,146],[66,128],[118,110],[176,98],[226,84],[204,66],[172,50],[180,28]];
 function klStart(){const items=[];D.topics.forEach((t,ti)=>t.q.forEach((q,qi)=>{if(AUTO.includes(kind(q))){const k=t.id+"-"+(q.kid??qi),a=S.a[k];items.push({ti,qi,w:(S.w&&S.w[k])||(a&&!a.ok)?3:a?1:2})}}));
@@ -711,6 +716,10 @@ function mgFB(){const st=mgS(),Dd=fbData();if(!Dd)return"<p>Šis žaidimas šiam
 
 /* 12. Klausimų kalvė (anglų k.): sudėk klausimą iš blokelių (tarp jų – vienas nereikalingas), tada atsakyk trumpai */
 const KV_N=6;const kvData=()=>(D.mgd&&Array.isArray(D.mgd.kalve))?D.mgd.kalve:[];
+function kvHint(q,K){const aux=q.b[0],who=aux==="Does"?"he, she, it":"I, you, we, they";
+  if(K.err===q.x&&K.n===0)return`Su „${q.b[1]}“ (kaip ${who}) klausimą pradedame ${aux}.`;
+  if(K.err===q.x)return`${q.x} čia nereikia – klausimas jau prasidėjo ${aux}.`;
+  return["Klausimas prasideda Do arba Does.",`Po ${aux} eina, kas atlieka veiksmą.`,"Dabar eina veiksmažodis (be -s).","Liko klausimo pabaiga."][Math.min(K.n,3)]}
 function mgKV(){const st=mgS(),V=kvData();if(!V.length)return"<p>Šis žaidimas šiam dalykui neskirtas.</p>";
   if(!st.kv||!Array.isArray(st.kv.r)){const sd=newSeed();st.kv={seed:sd,i:0,sc:0,n:0,err:null,miss:0,pick:null,r:shuf(V.map((_,i)=>i),sd+"kv").map(x=>x[0]).slice(0,KV_N)};save()}
   const K=st.kv,N=K.r.length;
@@ -718,7 +727,7 @@ function mgKV(){const st=mgS(),V=kvData();if(!V.length)return"<p>Šis žaidimas 
   if(K.i>=N)return head+mgEnd(K.sc,N,"kvnew");
   const q=V[K.r[K.i]],built=q.b.slice(0,K.n),all=shuf([...q.b.map((x,j)=>[x,j]),[q.x,-1]],K.seed+"k"+K.i).map(x=>x[0]),full=K.n>=q.b.length,done=K.pick!=null,ok=done&&q.o[K.pick]===q.a;
   let body=`<div class="kvq">${built.map(x=>`<span class="kvb ok">${esc(x)}</span>`).join(" ")}${full?"":` <span class="kvb gap">?</span>`}</div>`;
-  if(!full)body+=`<div class="cargo">${all.filter(([x,j])=>j<0||j>=K.n).map(([x,j])=>`<button class="opt cg ${K.err===x?"wrong":""}" data-mg="kvb" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>${K.err!=null?`<p class="mgh no">Ne. ${esc(q.h||"Pagalvok, kuris žodis eina dabar.")}</p>`:""}`;
+  if(!full)body+=`<div class="cargo">${all.filter(([x,j])=>j<0||j>=K.n).map(([x,j])=>`<button class="opt cg ${K.err===x?"wrong":""}" data-mg="kvb" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>${K.err!=null?`<p class="mgh no">Ne. ${esc(kvHint(q,K))}</p>`:""}`;
   else body+=`<p class="tip" style="text-align:center">${spk(q.b.join(" "))} Atsakyk trumpai: <b>${q.y?"✔ Taip":"✖ Ne"}</b></p><div class="qkopts">${q.o.map((o,i)=>`<button class="opt ${done?(o===q.a?"right":i===K.pick?"wrong":""):""}" data-mg="kva" data-i="${i}" ${done?"disabled":""}>${esc(o)}</button>`).join("")}</div>
    ${done?`<p class="done-msg ${ok?"":"rsno"}">${ok?"Teisingai!":"Ne."} ${esc(q.b.join(" "))} – <b>${esc(q.a)}</b> ${esc(q.w||"")}</p><div class="row"><button class="btn" data-mg="kvnext">${K.i+1<N?"Kitas klausimas →":"Baigti"}</button></div>`:""}`;
   return head+`<div class="mgcard">${body}</div><div class="row"><button class="btn ghost sm" data-mg="kvnew">↻ Nauji klausimai</button></div>`}
@@ -754,7 +763,7 @@ function mgSF(){const st=mgS(),V=(D.mgd&&D.mgd.sifras)||[];if(!V.length)return"<
   const head=mgHead("Šifras","Kiekviena raidė pakeista jos numeriu lietuvių abėcėlėje. Iššifruok žodį pagal raktą ir įrašyk jį. Užuomina padės.",F2.i,N,F2.sc);
   if(F2.i>=N)return head+mgEnd(F2.sc,N,"sfnew");
   const v=V[F2.r[F2.i]],key=`<div class="sfkey">${AB.map((a,j)=>`<span><b>${a}</b>${j+1}</span>`).join("")}</div>`;
-  return head+`<div class="mgcard"><p class="tip"><b>Užuomina:</b> ${esc(v.h)}</p><p class="sfcode">${esc(sfCode(v.w))}</p>${v.w.includes(" ")?`<p class="tip">Ženklas „/“ – tarpas tarp žodžių.</p>`:""}${key}
+  return head+`<div class="mgcard"><p class="tip"><b>Užuomina:</b> ${esc(v.h)}</p><p class="sfcode">${v.w.split(" ").map(p=>{const t=[...p].map(ch=>AB.indexOf(ch)+1);return t.map((n,i)=>`<span class="sfn">${n}${i<t.length-1?"-":""}</span>`).join("<wbr>")}).join(`<wbr><span class="sfn"> / </span><wbr>`)}</p>${v.w.includes(" ")?`<p class="tip">Ženklas „/“ – tarpas tarp žodžių.</p>`:""}${key}
   ${F2.res==="ok"?`<p class="done-msg">Teisingai! <b>${esc(v.w)}</b>. ${esc(v.e||"")}</p><div class="row"><button class="btn" data-mg="sfnext">${F2.i+1<N?"Kitas šifras →":"Baigti"}</button></div>`
   :`<div class="row"><input class="sfin" id="sfin" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Iššifruotas žodis" value="${esc(F2.g||"")}"><button class="btn" data-mg="sfchk">Tikrinti</button></div>${F2.res==="no"?`<p class="mgh no">Ne. Patikrink kiekvieną skaičių pagal raktą${F2.tries>=2?`. Pirmos raidės: <b>${esc(v.w.slice(0,Math.min(F2.tries,v.w.length-1)))}</b>…`:"."}</p>`:""}`}</div>
   <div class="row"><button class="btn ghost sm" data-mg="sfnew">↻ Nauji šifrai</button></div>`}
@@ -868,7 +877,7 @@ app.addEventListener("click",async e=>{
   if(act==="print"){try{window.print()}catch(x){}return}
   if(act==="sumprint"){U.printHTML(U.docSantrauka(D));return}
   if(act==="dgstart"){dgStart();render();scrollTo(0,0);return}
-  if(act==="dgend"){const sure=!!b.dataset.sure;const n=dgKeys().filter(k=>!S.a[k]).length;if(n&&!sure){app.querySelectorAll('[data-act="dgend"]').forEach(x=>{x.dataset.sure=1;x.textContent=`Neatsakytų klausimų: ${n}. Spausk dar kartą, jei tikrai baigi.`});return}S.dg.done=true;save();render();scrollTo(0,0);return}
+  if(act==="dgend"){kbRestore();const sure=!!b.dataset.sure;const nn=dgKeys().map((k,j)=>S.a[k]?0:j+1).filter(Boolean),n=nn.length;if(n&&!sure){app.querySelectorAll('[data-act="dgend"]').forEach(x=>{x.dataset.sure=1;x.textContent=`Neatsakyta: ${nn.length>8?nn.slice(0,8).join(", ")+" ir dar "+(n-8):nn.join(", ")}. Spausk dar kartą, jei tikrai baigi.`});return}S.dg.done=true;save();render();scrollTo(0,0);return}
   if(act==="totop"){scrollTo({top:0,behavior:"smooth"});return}
   if(act==="ktredo"){ktRedo();render();const el=document.getElementById("ktr");if(el)el.scrollIntoView({block:"start"});return}
   if(act==="newmix"){newMix();render();scrollTo(0,0);return}
@@ -878,7 +887,7 @@ app.addEventListener("click",async e=>{
     else{const id=b.dataset.v,pre=id+"-";const m=k=>k.startsWith(pre)||k.startsWith("rv-"+pre);for(const o of[S.a,S.f,S.o,S.t,S.w,S.rv,S.wv||{}])Object.keys(o).filter(m).forEach(k=>delete o[k]);if(S.fx&&S.fx.h===id)delete S.fx}
     save();render();scrollTo(0,0);return}
   if(act==="ktstart"||act==="ktnew"){ktStart(+(b.dataset.n||(KT()&&KT().n)||20));render();scrollTo(0,0);return}
-  if(act==="ktend"){const sure=!!b.dataset.sure;const n=ktKeys().filter(k=>!S.a[k]).length;if(n&&!sure){app.querySelectorAll('[data-act="ktend"]').forEach(x=>{x.dataset.sure=1;x.textContent=`Neatsakytų klausimų: ${n}. Spausk dar kartą, jei tikrai baigi.`});return}ktEnd();render();scrollTo(0,0);return}
+  if(act==="ktend"){kbRestore();const sure=!!b.dataset.sure;const nn=ktKeys().map((k,j)=>S.a[k]?0:j+1).filter(Boolean),n=nn.length;if(n&&!sure){app.querySelectorAll('[data-act="ktend"]').forEach(x=>{x.dataset.sure=1;x.textContent=`Neatsakyta: ${nn.length>8?nn.slice(0,8).join(", ")+" ir dar "+(n-8):nn.join(", ")}. Spausk dar kartą, jei tikrai baigi.`});return}ktEnd();render();scrollTo(0,0);return}
   if(act==="dlsave"){const st=document.getElementById("dlst"),fs=["santrauka","atmintine","uzduotys","kontrolinis","kontrolinis-2",...(U.hasHard(D)?["kontrolinis-sudetingesnis","kontrolinis-sudetingesnis-2"]:[])].flatMap(f=>["pdf","docx"].map(x=>`../atsisiusti/${D.dl}-${f}.${x}`));b.disabled=true;
     U.saveDocs(fs,D.dl,(k,n)=>{if(st)st.textContent=`Saugoma… ${k} iš ${n}`}).then(k=>{b.disabled=false;if(st)st.textContent=k===fs.length?U.docsState(D.dl):"Nepavyko išsaugoti visų failų – patikrink internetą ir bandyk dar kartą."});return}
   if(act==="ktprint"){const seed=b.dataset.v||(KM?"S":"")+(1000+Math.floor(Math.random()*9000));U.printHTML(U.printSheet(D,seed,false));return}
@@ -896,7 +905,8 @@ app.addEventListener("click",async e=>{
   if(act==="fcrev"){S.fq.rev=!S.fq.rev;S.fq.flip=false;save();rer();return}
   const card=b.closest(".q");if(!card)return;const key=card.dataset.key,t=REG[key],kd=card.dataset.kind;LASTKEY=key;
   const after=()=>{if(kd==="kt"){rer();const n=document.getElementById("ktn");if(n)n.textContent=ktKeys().filter(k=>S.a[k]).length}else rer()};
-  if(act==="ktchg"){if(!((kd==="kt"&&KT()&&!KT().done)||(kd==="dg"&&S.dg&&!S.dg.done)))return;const st=S.a[key];if(st&&st.v!==undefined)S.t[key]=JSON.parse(JSON.stringify(st.v));delete S.a[key];save();after();const el=app.querySelector(`[data-key="${key}"] input:not([disabled])`);if(el){el.focus();el.select&&el.select()}return}
+  if(act==="ktchg"){if(!((kd==="kt"&&KT()&&!KT().done)||(kd==="dg"&&S.dg&&!S.dg.done)))return;const st=S.a[key];if(st&&st.v!==undefined)S.t[key]=JSON.parse(JSON.stringify(st.v));if(st){S.kbak=S.kbak||{};S.kbak[key]=st}delete S.a[key];save();after();const el=app.querySelector(`[data-key="${key}"] input:not([disabled])`);if(el){el.focus();el.select&&el.select()}return}
+  if(act==="ktkeep"){const bk=S.kbak&&S.kbak[key];if(!bk)return;S.a[key]=bk;delete S.kbak[key];save();after();return}
   if(act==="hint"){S.t[key+"-h"]=1;save();rer();return}
   if(act==="ref"){const ta=b.parentElement.querySelector("textarea");const top=card.closest("main").querySelector("h2")?.textContent||"";NOTES=(NOTES?NOTES.replace(/\s*$/,"")+"\n":"")+`[${D.title} · ${top} · ${card.dataset.num}] `;ls.set(NK,NOTES);document.querySelectorAll("textarea[data-note]").forEach(x=>x.value=NOTES);ta.focus();return}
   if(act==="ch"){setA(key,{v:b.dataset.v,ok:b.dataset.v===t.a},kd);after()}

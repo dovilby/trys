@@ -608,10 +608,11 @@ details.pad>summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;
 .mlpath li.ok{border-style:solid;border-color:var(--ok);background:var(--okl);color:inherit}.mlpath li.cur{border-style:solid;border-color:var(--acc);background:var(--soft);color:inherit}
 .mlpath .mli{font-size:22px;width:30px;text-align:center}
 .sqlist{margin:6px 0 10px;padding-left:26px}.sqlist li{margin:3px 0;font-weight:700}.sqlist .sqg{display:block;font-weight:800;color:var(--acc);margin-top:6px}
-.sfcode{font-size:22px;font-weight:800;text-align:center;letter-spacing:.5px;margin:8px 0;word-break:break-word}
+.sfcode{font-size:22px;font-weight:800;text-align:center;letter-spacing:.5px;margin:8px 0}.sfcode .sfn{white-space:nowrap}
 .sfkey{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:8px 0 10px;font-size:13px}
 .sfkey span{display:flex;flex-direction:column;align-items:center;padding:3px 0;border:1px solid var(--line);border-radius:8px}.sfkey b{font-size:16px}
 .sfin{flex:1;min-width:0;font:inherit;font-size:20px;font-weight:700;padding:10px;border-radius:12px;border:2px solid var(--line);text-transform:uppercase;background:var(--card);color:inherit}
 .mlopts{display:grid;gap:8px}.mlopts .opt{text-align:left}
 
 .mopt.used{opacity:.85;border-style:dashed}.mopt .mown{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-top:2px}
+.toks .tok{min-width:40px;text-align:center}
