@@ -613,3 +613,5 @@ details.pad>summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;
 .sfkey span{display:flex;flex-direction:column;align-items:center;padding:3px 0;border:1px solid var(--line);border-radius:8px}.sfkey b{font-size:16px}
 .sfin{flex:1;min-width:0;font:inherit;font-size:20px;font-weight:700;padding:10px;border-radius:12px;border:2px solid var(--line);text-transform:uppercase;background:var(--card);color:inherit}
 .mlopts{display:grid;gap:8px}.mlopts .opt{text-align:left}
+
+.mopt.used{opacity:.85;border-style:dashed}.mopt .mown{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-top:2px}

@@ -13,6 +13,11 @@ const fmt=h=>String(h??"").replace(/\{(?:(\d+) )?(\d+)\/(\d+)\}/g,(m,w,n,d)=>`<s
 const plain=s=>String(s??"").replace(/\{(?:(\d+) )?(\d+)\/(\d+)\}/g,(m,w,n,d)=>(w?w+" ":"")+n+"/"+d);
 const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
 const shuf=(arr,seed)=>{const a=arr.map((x,i)=>[x,i]);let h=hash(seed)||1;for(let i=a.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=(h>>>8)%(i+1);[a[i],a[j]]=[a[j],a[i]]}if(a.length>1&&a.every((p,i)=>p[1]===i))a.push(a.shift());return a};
+/* Rūšiavimo eilučių tvarka: sumaišoma taip, kad nebūtų „pirma visi vieni, paskui visi kiti“ ir ilgų vienodų atsakymų serijų. */
+const sortOrd=items=>{const n=items.length,seed=items.map(x=>x[0]).join("|");let best=null,bs=1e9;
+  for(let t=0;t<60;t++){const o=shuf(items,seed+"#"+t).map(x=>x[1]),g=o.map(i=>items[i][1]);let run=1,mx=1,ch=0;for(let k=1;k<n;k++){if(g[k]===g[k-1]){run++;mx=Math.max(mx,run)}else{run=1;ch++}}
+    const sc=mx*10+(ch===n-1&&n>3?5:0)+(o.every((v,k)=>v===k)?50:0);if(sc<bs){bs=sc;best=o}if(mx<=2&&!(ch===n-1&&n>3))break}
+  return best||items.map((_,i)=>i)};
 const kind=t=>t.k||"ch";
 const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
 const frStr=a=>{const[w,n,d]=a;if(!n)return String(w);return(w?w+" ":"")+n+"/"+d};
@@ -62,7 +67,7 @@ function qPrint(t,seed,o){o=o||{};const k=kind(t),L="ABCDEFGHIJKLMNOP";let q=fmt
   else if(k==="fr")b=`${work}<div class="pfr">Atsakymas: <span class="pbox"></span> <span class="pfrac"><span class="pbox"></span><span class="pbar"></span><span class="pbox"></span></span>${t.u?` ${esc(t.u)}`:""} <small class="phint">(jei sveikosios dalies nėra – kairįjį langelį palik tuščią)</small></div>`;
   else if(k==="match"){const R=shuf(t.p.map(x=>x[1]),seed);b=`<table class="pt"><tr><td>${t.p.map((p,i)=>`${i+1}. ${fmt(esc(p[0]))}`).join("<br>")}</td><td>${R.map(([r],i)=>`${L[i]}) ${fmt(esc(r))}`).join("<br>")}</td></tr></table><div>Atsakymas: ${t.p.map((_,i)=>`${i+1}–___`).join("  ")}</div>`}
   else if(k==="order"){const C=shuf(t.items,seed);b=`<div>${C.map(([c],i)=>`${L[i]}) ${fmt(esc(c))}`).join("<br>")}</div><div>Tvarka (įrašyk raides): ${t.items.map(()=>"____").join(" → ")}</div>`}
-  else if(k==="sort"){const cnt=t.g.map((_,gi)=>t.items.filter(x=>x[1]===gi).length),rows=Math.max(3,Math.max(...cnt)+1);b=`<div>${t.items.map((x,i)=>`<span class="psi">${L[i]}) ${fmt(esc(x[0]))}</span>`).join(" ")}</div><div>Įrašyk <b>raides</b> (A, B, C…) į tinkamą lentelės stulpelį:</div><table class="pt pgrid psort" style="width:100%;table-layout:fixed"><colgroup>${t.g.map(()=>`<col style="width:${(100/t.g.length).toFixed(2)}%">`).join("")}</colgroup><tr>${t.g.map(g=>`<th>${esc(g)}</th>`).join("")}</tr>${Array(rows).fill(`<tr>${t.g.map(()=>"<td>&nbsp;</td>").join("")}</tr>`).join("")}</table>`}
+  else if(k==="sort"){const cnt=t.g.map((_,gi)=>t.items.filter(x=>x[1]===gi).length),rows=Math.max(3,Math.max(...cnt)+1);b=`<div>${sortOrd(t.items).map((i,n)=>`<span class="psi">${L[n]}) ${fmt(esc(t.items[i][0]))}</span>`).join(" ")}</div><div>Įrašyk <b>raides</b> (A, B, C…) į tinkamą lentelės stulpelį:</div><table class="pt pgrid psort" style="width:100%;table-layout:fixed"><colgroup>${t.g.map(()=>`<col style="width:${(100/t.g.length).toFixed(2)}%">`).join("")}</colgroup><tr>${t.g.map(g=>`<th>${esc(g)}</th>`).join("")}</tr>${Array(rows).fill(`<tr>${t.g.map(()=>"<td>&nbsp;</td>").join("")}</tr>`).join("")}</table>`}
   else if(k==="cj")b=`<table class="pt pgrid pcj" style="width:100%;table-layout:fixed"><colgroup><col style="width:28%"><col style="width:72%"></colgroup>${t.cj.map(r=>`<tr><td>${esc(r[0])}</td><td>&nbsp;</td></tr>`).join("")}</table>`;
   else if(k==="tap")b=`<div class="pq">${esc(t.t.join(" "))}</div><div>Pabrauk klaidą ir parašyk teisingai: <span class="pl">______________</span></div>`;
   else if(k==="line"){const C=shuf(t.items,seed);b=`<div>${C.map(([c],i)=>`${L[i]}) ${esc(c[0])}`).join("<br>")}</div><div class="pline">Prie metų įrašyk raidę: ${t.items.map(x=>`<span class="nowrap">${esc(x[1])} – ____</span>`).join(";  ")}</div>`}
@@ -163,7 +168,7 @@ function docAtsakymai(D,seed,paperAns){let n=0;const M=/^mat/.test(D.key||"");co
   <p>${D.levels?"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Pradinėse klasėse pažymiai nerašomi – rezultatą galima išreikšti procentais: surinkti taškai : užduočių skaičius × 100 %.":"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Įvertinimas = surinkti taškai : užduočių skaičius × 10, suapvalinta. Pvz., 17,4 iš 20 → 8,7 → 9."}</p></div>`}
 
 const LVN=["dar nenustatytas (per mažai atsakymų)","patenkinamas dar nepasiektas","patenkinamas","pagrindinis","aukštesnysis"];
-const BUILD={v:"47",d:"2026-12-08 01:31"};
+const BUILD={v:"48",d:"2026-12-08 09:23"};
 /* Versija ir atnaujinimo laikas puslapio apačioje: taip matyti, ar telefonas jau gavo naujausią versiją. */
 function verBar(){if(document.getElementById("verbar"))return;const d=document.createElement("div");d.id="verbar";d.className="verbar";
   d.innerHTML=`Versija ${BUILD.v} · atnaujinta ${BUILD.d} <button type="button" id="verup">Atnaujinti dabar</button>`;document.body.appendChild(d);
@@ -262,5 +267,5 @@ const MG=(()=>{
   return{G,L,rng,mixedOf,mixedStr,fr,stepRound,pizzaRound,lineRound,eqRound,eqSides,quick5,quick3,fval}})();
 /*MG-END*/
 
-window.UZD={MG,BUILD,hasHard,KHN,pickHard,hardTask,KTH_MIN,saveDocs,docsState,KTN,fitHTML,fitEq,testTasks,LVN,docSantrauka,mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
+window.UZD={sortOrd,MG,BUILD,hasHard,KHN,pickHard,hardTask,KTH_MIN,saveDocs,docsState,KTN,fitHTML,fitEq,testTasks,LVN,docSantrauka,mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
 })();
