@@ -502,7 +502,7 @@ function newBadges(){const on=badges().filter(b=>b[2]).map(b=>b[0].replace(/ ★
   const html=`<div class="newbd" role="status"><b>🏅 Naujas ženkliukas!</b> <span>${esc(nw.map(x=>x.replace(/\*$/," ★")).join(", "))}</span> <a href="#zenkliukai">Mano kelias</a></div>`;
   const tg=(LASTKEY&&app.querySelector(`[data-key="${LASTKEY}"]`))||app.querySelector(".fcbtn");if(tg)tg.insertAdjacentHTML("afterend",html);else app.insertAdjacentHTML("afterbegin",html)}
 /* ===== Matematikos žaidimai (generatoriai – U.MG, core.js) ===== */
-const MG=U.MG,MGL={zingsniai:"Žingsnis po žingsnio",picos:"Picerija",tiese:"Skaičių tiesė",svarstykles:"Svarstyklės",greitukai:"Greitai",krepsiai:"Garsų krepšiai",sargas:"Rašybos sargas",traukinys:"Asmenų traukinys",detektyvas:"Laiko detektyvas",kkk:"Kas, kada, kur?",fabrikas:"Daugiskaitos fabrikas",kalve:"Klausimų kalvė",kelias:"Mozės kelias",seka:"Šv. Mišių eiga",sifras:"Šifras",rus:"Abraomas ar Jėzus?",klausyk:"Klausyk ir parašyk",kasas:"Kas aš?",atvirukas:"Pataisyk sveikinimą"};
+const MG=U.MG,MGL={zingsniai:"Žingsnis po žingsnio",picos:"Picerija",tiese:"Skaičių tiesė",svarstykles:"Svarstyklės",greitukai:"Greitai",krepsiai:"Garsų krepšiai",sargas:"Rašybos sargas",traukinys:"Asmenų traukinys",detektyvas:"Laiko detektyvas",kkk:"Kas, kada, kur?",fabrikas:"Daugiskaitos fabrikas",kalve:"Klausimų kalvė",kelias:"Mozės kelias",seka:"Šv. Mišių eiga",sifras:"Šifras",rus:"Abraomas ar Jėzus?",klausyk:"Klausyk ir parašyk",kasas:"Kas aš?",atvirukas:"Pataisyk sveikinimą",klaida:"Klaidų medžioklė",pulsas:"Pulso laboratorija"};
 const mgOn=()=>Array.isArray(D.mg)?D.mg.filter(x=>MGL[x]):[];
 const mgS=()=>{S.mg=S.mg&&typeof S.mg==="object"?S.mg:{};return S.mg};
 const newSeed=()=>(Date.now()%2147483647)||7;
@@ -782,7 +782,7 @@ function mgRU(){const st=mgS(),Cf=D.mgd&&D.mgd.rus;if(!Cf)return"<p>Šis žaidim
   if(R.i>=N){if(R.top>R.best){R.best=R.top;save()}return head+mgEnd(R.sc,N,"runew")}
   const [w,c]=R.r[R.i],done=R.pick!=null,ok=done&&R.pick===c;
   return head+`<div class="mgcard kcard"><div class="ldword">${esc(w)}</div><div class="ldopts" style="grid-template-columns:1fr 1fr">${Cf.g.map((g,i)=>`<button class="opt ${done?(i===c?"right":i===R.pick?"wrong":""):""}" data-mg="ruans" data-i="${i}" ${done?"disabled":""}>${esc(Cf.l?Cf.l[i]:g)}</button>`).join("")}</div>
-  ${done?`<p class="done-msg ${ok?"":"rsno"}">${ok?"Teisingai!":"Ne."} ${esc(w)} – <b>${esc(Cf.g[c])}</b>.</p>${ok?"":`<div class="row"><button class="btn" data-mg="runext">${R.i+1<N?"Toliau →":"Baigti"}</button></div>`}`:""}</div>
+  ${done?`<p class="done-msg ${ok?"":"rsno"}">${ok?"Teisingai!":"Ne."} ${esc(w.charAt(0).toUpperCase()+w.slice(1))} → <b>${esc(Cf.g[c])}</b>.</p>${ok?"":`<div class="row"><button class="btn" data-mg="runext">${R.i+1<N?"Toliau →":"Baigti"}</button></div>`}`:""}</div>
   <div class="row"><button class="btn ghost sm" data-mg="runew">↻ Nauji žodžiai</button></div>`}
 
 /* 17. Klausyk ir parašyk (anglų k.): žodis ištariamas, vaikas jį parašo. Žodžiai – tik iš modulio atmintinės. */
@@ -836,7 +836,40 @@ function mgAT(){const st=mgS(),Cf=D.mgd&&D.mgd.atvirukas;if(!Cf||!Cf.cards||!Cf.
   else body+=`<p class="done-msg">Teisingai! Atvirukas pataisytas.</p><div class="row"><button class="btn" data-mg="atnext">${T.i+1<N?"Kitas atvirukas →":"Baigti"}</button></div>`;
   return head+`<div class="mgcard">${body}</div><div class="row"><button class="btn ghost sm" data-mg="atnew">↻ Nauji atvirukai</button></div>`}
 
-function mgRender(h){if(h==="sargas")return mgRS();if(h==="traukinys")return mgTR();if(h==="detektyvas")return mgLD();if(h==="kkk")return mgKK();if(h==="fabrikas")return mgFB();if(h==="kalve")return mgKV();if(h==="kelias")return mgML();if(h==="seka"){const o=mgSQ();setTimeout(sqTick,0);return o}if(h==="sifras")return mgSF();if(h==="rus")return mgRU();if(h==="klausyk")return mgKA();if(h==="kasas")return mgKS();if(h==="atvirukas")return mgAT();if(h==="krepsiai")return mgKR();const out=h==="zingsniai"?mgZ():h==="picos"?mgP():h==="tiese"?mgT():h==="svarstykles"?mgS4():mgQ();if(MGFOC){MGFOC=false;setTimeout(()=>{const f=[...app.querySelectorAll(".mgi")].find(x=>!x.value);if(f)f.focus({preventScroll:false})},30)}return out}
+/* 20. Klaidų medžioklė: sakinyje viena klaida (faktas iš atmintinės). Paliesk klaidingą žodį, tada pasirink, kaip pataisyti. */
+const KM_N=6;
+function mgKL(){const st=mgS(),V=(D.mgd&&D.mgd.klaida)||[];if(!V.length)return"<p>Šis žaidimas šiam dalykui neskirtas.</p>";
+  if(!st.kl2||!Array.isArray(st.kl2.r)){const sd=newSeed();st.kl2={seed:sd,i:0,sc:0,step:0,bad1:[],bad2:[],r:shuf(V.map((_,i)=>i),sd+"kl").map(x=>x[0]).slice(0,Math.min(KM_N,V.length))};save()}
+  const K=st.kl2,N=K.r.length;
+  const head=mgHead((D.mgl&&D.mgl.klaida)||"Klaidų medžioklė","Kiekviename sakinyje paslėpta viena klaida. Paliesk klaidingą žodį, tada pasirink, kaip jį pataisyti.",K.i,N,K.sc);
+  if(K.i>=N)return head+mgEnd(K.sc,N,"klnew");
+  const q=V[K.r[K.i]],toks=q.s.split(" "),fixed=K.step>=2;
+  const sent=toks.map((t,j)=>{const core=t.replace(/[.,!?:;„“–]+$/,""),tail=t.slice(core.length);if(!core)return esc(t);
+    if(j===q.w&&K.step>=1)return`<span class="klw ${fixed?"klok":"klbad"}">${esc(fixed?q.f:core)}</span>${esc(tail)}`;
+    return K.step===0?`<button class="tapw ${K.bad1.includes(j)?"wrong":""}" data-mg="kltap" data-i="${j}" ${K.bad1.includes(j)?"disabled":""}>${esc(core)}</button>${esc(tail)}`:esc(t)}).join(" ");
+  let body=`<p class="klsent">${sent}</p>`;
+  if(K.step===0)body+=K.bad1.length?`<p class="mgh no">Ne. Šis žodis teisingas – ieškok kito.</p>`:"";
+  else if(K.step===1){const opts=shuf(q.o.map(o=>[o]),K.seed+"o"+K.i).map(x=>x[0][0]);
+    body+=`<p class="tip" style="text-align:center">Radai klaidą! <b>Kaip turėtų būti?</b></p><div class="qkopts">${opts.map(o=>`<button class="opt ${K.bad2.includes(o)?"wrong":""}" data-mg="klfix" data-v="${esc(o)}" ${K.bad2.includes(o)?"disabled":""}>${esc(o)}</button>`).join("")}</div>${K.bad2.length?`<p class="mgh no">Ne. Prisimink atmintinę ir pabandyk dar kartą.</p>`:""}`}
+  else body+=`<p class="done-msg">Teisingai! ${esc(q.e||"")}</p><div class="row"><button class="btn" data-mg="klnext">${K.i+1<N?"Kitas sakinys →":"Baigti"}</button></div>`;
+  return head+`<div class="mgcard">${body}</div><div class="row"><button class="btn ghost sm" data-mg="klnew">↻ Nauji sakiniai</button></div>`}
+
+/* 21. Pulso laboratorija: vaikas pats matuoja pulsą (30 s · 2) ramybėje ir po 20 pritūpimų – vadovėlio p. 129 metodas. Duomenys niekur nesiunčiami. */
+let PU_T=null;
+function mgPU(){const st=mgS();if(!st.pu)st.pu={step:0,a:null,b:null};const P=st.pu,C=(D.mgd&&D.mgd.pulsas)||{};
+  const head=mgHead("Pulso laboratorija",esc(C.d||"Išmatuok savo pulsą taip, kaip mokoma vadovėlyje: skaičiuok tvinksnius 30 sekundžių ir padaugink iš 2."),0,0,0).replace(/<div class="pgbar">[\s\S]*?<\/div>/,"");
+  const timer=(lbl,act)=>`<div class="putimer" id="putimer">${PU_T&&window.PU_LEFT?window.PU_LEFT:30}</div><div class="row"><button class="btn" data-mg="${act}" id="pustart" ${PU_T?"disabled":""}>${PU_T?"Skaičiuok…":"▶ "+lbl}</button></div>`;
+  const inp=(id,act)=>`<p class="tip" style="text-align:center"><b>Kiek tvinksnių suskaičiavai per 30 sekundžių?</b></p><div class="row"><input class="sfin kain" id="${id}" inputmode="numeric" autocomplete="off" placeholder="Skaičius" aria-label="Tvinksnių skaičius"><button class="btn" data-mg="${act}">Skaičiuoti</button></div>${P.warn?`<p class="mgh no">${esc(P.warn)}</p>`:""}`;
+  const pl=(n,a,b,c)=>{const t=n%10,h=n%100;return t===1&&h!==11?a:t>=2&&t<=9&&!(h>=12&&h<=19)?b:c},res=(n,lbl)=>`<p class="done-msg">${lbl}: <b>${n} · 2 = ${n*2}</b> ${pl(n*2,"tvinksnis","tvinksniai","tvinksnių")} per minutę.</p>`;
+  let body="";
+  if(P.step===0)body=`<ol class="kscl"><li>Atsisėsk ir ramiai pasėdėk.</li><li>Susirask pulsą: priglausk du pirštus prie kaklo šono arba prie vidinės riešo pusės (vadovėlio p. 129, 2 pav.).</li><li>Paspausk mygtuką ir skaičiuok tvinksnius, kol laikmatis pasieks 0.</li></ol>`+timer("Pradėti 30 s","pugo");
+  else if(P.step===1)body=inp("puin","pua");
+  else if(P.step===2)body=res(P.a,"Tavo pulsas ramybėje")+`<ol class="kscl"><li>Dabar padaryk 20 pritūpimų.</li><li>Iškart po to vėl susirask pulsą ir paspausk mygtuką.</li></ol><p class="tip">Jei blogai jautiesi ar svaigsta galva – sustok ir pasakyk suaugusiajam.</p>`+timer("Pradėti 30 s","pugo2");
+  else if(P.step===3)body=res(P.a,"Ramybėje")+inp("puin","pub");
+  else{const d=P.b*2-P.a*2;body=res(P.a,"Ramybėje")+res(P.b,"Po 20 pritūpimų")+(d>0?`<p class="tip">Po pritūpimų pulsas padidėjo <b>${d}</b> ${pl(d,"tvinksniu","tvinksniais","tvinksnių")} per minutę. Aktyviai judant ląstelėms reikia daugiau deguonies, todėl širdis greičiau varinėja kraują (vadovėlio p. 128–131).</p>`:`<p class="tip">Paprastai po judėjimo pulsas būna didesnis. Gal suklydai skaičiuodamas? Pamatuok dar kartą.</p>`)}
+  return head+`<div class="mgcard">${body}</div><div class="row"><button class="btn ghost sm" data-mg="punew">↻ Matuoti iš naujo</button></div><p class="tip">Matavimai lieka tik šiame įrenginyje.</p>`}
+
+function mgRender(h){if(h==="sargas")return mgRS();if(h==="traukinys")return mgTR();if(h==="detektyvas")return mgLD();if(h==="kkk")return mgKK();if(h==="fabrikas")return mgFB();if(h==="kalve")return mgKV();if(h==="kelias")return mgML();if(h==="seka"){const o=mgSQ();setTimeout(sqTick,0);return o}if(h==="sifras")return mgSF();if(h==="rus")return mgRU();if(h==="klausyk")return mgKA();if(h==="kasas")return mgKS();if(h==="atvirukas")return mgAT();if(h==="klaida")return mgKL();if(h==="pulsas")return mgPU();if(h==="krepsiai")return mgKR();const out=h==="zingsniai"?mgZ():h==="picos"?mgP():h==="tiese"?mgT():h==="svarstykles"?mgS4():mgQ();if(MGFOC){MGFOC=false;setTimeout(()=>{const f=[...app.querySelectorAll(".mgi")].find(x=>!x.value);if(f)f.focus({preventScroll:false})},30)}return out}
 app.addEventListener("click",e=>{const b=e.target.closest("[data-mg]");if(!b||b.disabled)return;const a=b.dataset.mg,st=mgS();
   if(a==="znew"){delete st.z;save();rer();return}
   if(a==="zchk")return mgZcheck();
@@ -896,6 +929,16 @@ app.addEventListener("click",e=>{const b=e.target.closest("[data-mg]");if(!b||b.
   if(a==="at1"){const T=st.at;if(!T||T.step!==0)return;const j=+b.dataset.i,ok=j===T.r[T.i][1];if(ok)T.step=1;else T.bad1.push(j);tone(ok);save();rer();return}
   if(a==="at2"){const T=st.at;if(!T||T.step!==1)return;const [ci,mi]=T.r[T.i],v=b.dataset.v,ok=v===D.mgd.atvirukas.cards[ci][mi];if(ok){T.step=2;if(!T.bad1.length&&!T.bad2.length)T.sc++}else T.bad2.push(v);tone(ok);save();rer();return}
   if(a==="atnext"){const T=st.at;T.i++;T.step=0;T.bad1=[];T.bad2=[];save();render();scrollTo(0,0);return}
+  if(a==="klnew"){delete st.kl2;save();rer();return}
+  if(a==="kltap"){const K=st.kl2;if(!K||K.step!==0)return;const q=D.mgd.klaida[K.r[K.i]],j=+b.dataset.i,ok=j===q.w;if(ok)K.step=1;else K.bad1.push(j);tone(ok);save();rer();return}
+  if(a==="klfix"){const K=st.kl2;if(!K||K.step!==1)return;const q=D.mgd.klaida[K.r[K.i]],v=b.dataset.v,ok=v===q.f;if(ok){K.step=2;if(!K.bad1.length&&!K.bad2.length)K.sc++}else K.bad2.push(v);tone(ok);save();rer();return}
+  if(a==="klnext"){const K=st.kl2;K.i++;K.step=0;K.bad1=[];K.bad2=[];save();render();scrollTo(0,0);return}
+  if(a==="punew"){clearInterval(PU_T);PU_T=null;delete st.pu;save();rer();return}
+  if(a==="pugo"||a==="pugo2"){if(PU_T)return;let t=30;const el=document.getElementById("putimer");b.disabled=true;b.textContent="Skaičiuok…";
+    window.PU_LEFT=t;PU_T=setInterval(()=>{t--;window.PU_LEFT=t;const e2=document.getElementById("putimer");if(e2)e2.textContent=t;if(t<=0){clearInterval(PU_T);PU_T=null;tone(true);st.pu.step=a==="pugo"?1:3;st.pu.warn="";save();rer();setTimeout(()=>{const i=document.getElementById("puin");if(i)i.focus()},0)}},1000);return}
+  if(a==="pua"||a==="pub"){const i=document.getElementById("puin"),raw=(i&&i.value||"").trim(),n=/^\d+$/.test(raw)?parseInt(raw,10):NaN;
+    if(!(n>=15&&n<=120)){st.pu.warn=isNaN(n)?"Įrašyk skaičių (tik skaitmenis).":"Pasitikrink, ar teisingai suskaičiavai, ir pamatuok dar kartą.";st.pu.g=raw;save();rer();setTimeout(()=>{const j=document.getElementById("puin");if(j){j.value=raw;j.focus()}},0);return}
+    st.pu.warn="";if(a==="pua"){st.pu.a=n;st.pu.step=2}else{st.pu.b=n;st.pu.step=4}save();rer();return}
   if(a==="sfnew"){delete st.sf;save();rer();return}
   if(a==="sfchk"){const F2=st.sf;if(!F2)return;const v=D.mgd.sifras[F2.r[F2.i]],g=(document.getElementById("sfin")||{}).value||"";F2.g=g;const ok=g.trim().replace(/\s+/g," ").toUpperCase()===v.w;if(ok){F2.res="ok";if(!F2.tries)F2.sc++}else{F2.res="no";F2.tries++}tone(ok);save();rer();return}
   if(a==="sfnext"){const F2=st.sf;F2.i++;F2.tries=0;F2.res=null;F2.g="";save();render();scrollTo(0,0);return}
@@ -907,7 +950,7 @@ app.addEventListener("click",e=>{const b=e.target.closest("[data-mg]");if(!b||b.
   if(a==="kknext"){const K=st.kk;K.i++;K.s=0;K.emiss=0;K.pick=null;save();render();scrollTo(0,0);return}
   if(a==="qstart")return qkStart();
   if(a==="qans"){if(!QK||QK.over||QK.pick!=null)return;const i=+b.dataset.i,ok=QK.q.o[i]===QK.q.a;QK.n++;if(ok)QK.ok++;QK.pick=i;tone(ok);rer();setTimeout(()=>{if(!QK||QK.over)return;qkNext();if(location.hash.slice(1).split("~")[0]==="greitukai")rer()},ok?350:1100);return}});
-app.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="sfin"||e.target.id==="kain")){e.preventDefault();const bt=app.querySelector(e.target.id==="kain"?'[data-mg="kachk"]':'[data-mg="sfchk"]');if(bt)bt.click();return}const g=e.target.closest&&e.target.closest("[data-mg]");if(g&&g.tagName!=="BUTTON"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();g.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
+app.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="sfin"||e.target.id==="kain"||e.target.id==="puin")){e.preventDefault();const bt=app.querySelector(e.target.id==="kain"?'[data-mg="kachk"]':e.target.id==="puin"?'[data-mg="pua"],[data-mg="pub"]':'[data-mg="sfchk"]');if(bt)bt.click();return}const g=e.target.closest&&e.target.closest("[data-mg]");if(g&&g.tagName!=="BUTTON"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();g.dispatchEvent(new MouseEvent("click",{bubbles:true}))}
   if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("mgi")){e.preventDefault();const c=e.target.closest(".mgcard");const all=c?[...c.querySelectorAll(".mgi")]:[];const nx=all.find(x=>!x.value&&x!==e.target&&all.indexOf(x)>all.indexOf(e.target));if(nx){nx.focus();return}const btn=c&&c.querySelector('[data-mg="zchk"],[data-mg="schk"]');if(btn)btn.click()}});
 
 function render(){let [h,anc]=location.hash.slice(1).split("~");const V=views();if(!V.some(v=>v[0]===h))h="atmintine";

@@ -58,7 +58,7 @@ function ansText(t,seed){const k=kind(t);
   if(k==="open")return"Pavyzdys: "+t.m;return""}
 
 /* Spausdinamas lapas */
-function qPrint(t,seed,o){o=o||{};const k=kind(t),L="ABCDEFGHIJKLMNOP";let q=fmt(esc(k==="mp"?(t.q||"").replace(/Paliesk žemėlapyje/,"Rask žemėlapyje").replace(/Paliesk /,"Rask žemėlapyje "):(t.q||"")));let s=t.s?fmt(esc(t.s)).replace(/_+/,'<span class="pl pshort"></span>'):"";let b="";
+function qPrint(t,seed,o){o=o||{};const k=kind(t),L="ABCDEFGHIJKLMNOP";let q=fmt(esc(k==="mp"?(t.q||"").replace(/Paliesk žemėlapyje/,"Rask žemėlapyje").replace(/Paliesk /,"Rask žemėlapyje "):k==="tap"?(t.q||"").replace(/paliesk/g,"pabrauk").replace(/Paliesk/g,"Pabrauk"):(t.q||"")));let s=t.s?fmt(esc(t.s)).replace(/_+/,'<span class="pl pshort"></span>'):"";let b="";
   const work=`<div class="pwork">Sprendimas:</div>`;
   if(k==="ch"){const O=t.o.length>=4&&!(t.fig&&t.fig.map)?shuf(t.o,seed).map(x=>x[0]):t.o;if(t.s)q=(t.q?q+"<br>":"")+s;const lg=O.some(x=>plain(x).length>28);b=`<div class="po ${lg?"pocol":""}">${O.map((x,i)=>`<span>○ ${L[i]}) ${fmt(esc(x))}</span>`).join("")}</div>`}
   else if(k==="tf")b=`<div class="po"><span>○ Taip</span><span>○ Ne</span></div>`;
@@ -76,10 +76,10 @@ function qPrint(t,seed,o){o=o||{};const k=kind(t),L="ABCDEFGHIJKLMNOP";let q=fmt
   return`<div class="pqn">${q}</div>${fig}${b}`}
 /* Sudėtingesnis kontrolinis: visos temų „kh“ užduotys (1 variantas – pagrindinės, 2 – analogiškos) */
 const hasHard=D=>!!(D&&D.topics&&D.topics.some(t=>!t.notest&&t.kh&&t.kh.length));
-const KHN=D=>D.topics.reduce((a,t)=>a+(!t.notest&&t.kh?t.kh.filter(q=>TEST_K.includes(kind(q))).length:0),0);
+const KHN=D=>{const n=D.topics.reduce((a,t)=>a+(!t.notest&&t.kh?t.kh.filter(q=>TEST_K.includes(kind(q))).length:0),0);return D.khmax?Math.min(n,D.khmax):n};
 function pickHard(D,seed,mode){const per=D.topics.map((t,ti)=>t.notest||!t.kh?[]:shuf(t.kh.map((q,qi)=>[ti,qi]).filter(([,qi])=>TEST_K.includes(kind(t.kh[qi]))),seed+"-h"+ti).map(x=>x[0]));
   const out=[];let r=0;while(per.some(p=>p.length>r)){per.forEach(p=>{if(p[r])out.push(p[r])});r++}
-  const coin=shuf([0,1],seed+"-c");return out.map(([ti,qi],j)=>[ti,qi,mode==="r"?(shuf([0,1],seed+"-a"+j)[0][0]):mode?1:0])}
+  const coin=shuf([0,1],seed+"-c");return out.slice(0,KHN(D)).map(([ti,qi],j)=>[ti,qi,mode==="r"?(shuf([0,1],seed+"-a"+j)[0][0]):mode?1:0])}
 const hardTask=(D,[ti,qi,a])=>{const q=D.topics[ti].kh[qi];return a&&q.alt?q.alt:q};
 const isHardSeed=s=>/^S/.test(String(s));
 function testTasks(D,seed){const st=String(seed);if(isHardSeed(st)){const v2=/-2$/.test(st),base=parseInt(st.slice(1),10);return pickHard(D,base,v2?1:0).map(x=>hardTask(D,x))}const v2=/-2$/.test(st),base=v2?parseInt(st,10):seed,items=pickTest(D,base);if(!v2)return items.map(([ti,qi])=>D.topics[ti].q[qi]);
@@ -174,7 +174,7 @@ function docAtsakymai(D,seed,paperAns){let n=0;const M=/^mat/.test(D.key||"");co
   <p>${D.levels?"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Pradinėse klasėse pažymiai nerašomi – rezultatą galima išreikšti procentais: surinkti taškai : užduočių skaičius × 100 %.":"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Įvertinimas = surinkti taškai : užduočių skaičius × 10, suapvalinta. Pvz., 17,4 iš 20 → 8,7 → 9."}</p></div>`}
 
 const LVN=["dar nenustatytas (per mažai atsakymų)","patenkinamas dar nepasiektas","patenkinamas","pagrindinis","aukštesnysis"];
-const BUILD={v:"52",d:"2026-12-13 18:51"};
+const BUILD={v:"53",d:"2026-12-13 22:09"};
 /* Versija ir atnaujinimo laikas puslapio apačioje: taip matyti, ar telefonas jau gavo naujausią versiją. */
 function verBar(){if(document.getElementById("verbar"))return;const d=document.createElement("div");d.id="verbar";d.className="verbar";
   d.innerHTML=`Versija ${BUILD.v} · atnaujinta ${BUILD.d} <button type="button" id="verup">Atnaujinti dabar</button>`;document.body.appendChild(d);

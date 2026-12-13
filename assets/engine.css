@@ -631,3 +631,11 @@ details.pad>summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;
 .kapat{text-align:center;font:800 24px/1.3 ui-monospace,Menlo,monospace;letter-spacing:2px;margin:6px 0}
 .kaplay{margin-bottom:10px}
 .fcbtn .fcsay{display:inline-flex;gap:6px;align-items:center;margin:0}
+.klsent{font-size:20px;line-height:2.1;text-align:center;margin:8px 0 14px}
+.klsent .tapw{font:inherit;min-height:44px;min-width:44px;padding:4px 8px;margin:2px 0;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.klsent .tapw.wrong{border-color:#c62828;background:#fdecea;color:#7f1d1d}
+.klw{padding:2px 8px;border-radius:10px;font-weight:800}
+.klbad{background:#fdecea;color:#7f1d1d;text-decoration:line-through}
+.klok{background:#d3f9d8;color:#14532d}
+.putimer{font:900 64px/1 ui-monospace,Menlo,monospace;text-align:center;margin:10px 0 14px;color:var(--acc,#2563c9)}
+.ktbar span{white-space:nowrap}
