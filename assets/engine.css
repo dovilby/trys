@@ -639,3 +639,24 @@ details.pad>summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;
 .klok{background:#d3f9d8;color:#14532d}
 .putimer{font:900 64px/1 ui-monospace,Menlo,monospace;text-align:center;margin:10px 0 14px;color:var(--acc,#2563c9)}
 .ktbar span{white-space:nowrap}
+.kursvg,.kzsvg{display:block;width:100%;max-width:420px;margin:6px auto 10px;border-radius:14px;background:#fff}
+.kurq{text-align:center;font-size:18px;line-height:1.5;margin:4px 0 6px}
+.kurz{fill:rgba(37,99,201,.08);stroke:#2563c9;stroke-width:2;stroke-dasharray:6 5;cursor:pointer}
+.kurz.wrong{fill:rgba(198,40,40,.18);stroke:#c62828}
+.pokline{min-height:56px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:14px;padding:8px;margin:8px 0}
+.pokph{color:var(--mute,#667);font-size:15px}
+.pokbank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.poktile{font:inherit;font-size:18px;min-height:44px;min-width:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.poktile.on{border-color:#2563c9;background:#e8f0fd;color:#0b2b6b}
+.poktile:disabled{opacity:.3}
+.pokdlg{background:var(--hdl);border-radius:14px;padding:8px 12px;margin:6px 0}
+.pokdlg p{margin:6px 0;font-size:18px}
+.kzo{cursor:pointer}
+.kzname .kzo{cursor:default}
+.kzo.kzbad>:not(.hit){opacity:.55}
+.kzo.kzhi{filter:drop-shadow(0 0 3px #f59e0b) drop-shadow(0 0 6px #f59e0b);animation:kzp 1s ease-in-out infinite}
+.kzo.kzok{filter:drop-shadow(0 0 3px #16a34a) drop-shadow(0 0 6px #16a34a)}
+@keyframes kzp{50%{filter:none}}
+@media (prefers-reduced-motion:reduce){.kzo.kzhi{animation:none}}
+.kzsvg{max-height:52vh}
+.mgcard{scroll-margin-top:150px}
