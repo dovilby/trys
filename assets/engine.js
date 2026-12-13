@@ -102,6 +102,7 @@ const frParse=(w,n,d)=>{w=String(w||"").trim();n=String(n||"").trim();d=String(d
 const frEq=(a,b)=>a[0]*b[1]===b[0]*a[1];
 function frCheck(t,inp){const p=frParse(...inp);if(!p)return{ok:false,bad:true};const A=t.a,av=[A[0]*(A[2]||1)+A[1],A[2]||1];const same=frEq(p.v,av);
   if(!same)return{ok:false,msg:""};if(t.loose)return{ok:true};
+  if(t.form==="exact"){if(p.W===A[0]&&p.N===A[1]&&p.D===(A[2]||1))return{ok:true};return{ok:false,msg:"Reikšmė teisinga, bet užrašyk taip, kaip prašoma užduotyje"+(A[0]?"":" – be sveikosios dalies")+"."}}
   const canon=p.W===A[0]&&p.N===A[1]&&(A[1]===0||p.D===A[2]);if(canon)return{ok:true};
   return{ok:false,msg:"Reikšmė teisinga, bet atsakymą reikia užrašyti paprasčiausiai: suprastinti trupmeną ir išskirti sveikąją dalį."}}
 
@@ -263,7 +264,7 @@ function foot(keys,next){const s=stat(keys),w=wrongKeys(keys);
 
 const TCOL=["#2563c9","#0f766e","#b45309","#9d2a8a","#6d28d9","#15803d","#be123c","#0e7490"],tcol=i=>TCOL[i%TCOL.length];
 const GRP=[["mok","Mokausi"],["zai","Žaidžiu"],["pas","Pasitikrinu"]];
-const views=()=>{const due=dueKeys().filter(k=>!S.a["rv-"+k]).length;return[["atmintine","Atmintinė","mok"],...D.topics.map((t,i)=>[t.id,(i+1)+". "+(t.s||t.n),"mok"]),["kartoti","Kartoti"+(due?` (${due})`:""),"mok"],["lapas","Ant lapo","mok"],["uzrasai","Užrašai","mok"],...(D.cards&&D.cards.length?[["korteles","Kortelės","zai"]]:[]),...mgOn().filter(x=>x!=="greitukai").map(x=>[x,MGL[x],"zai"]),...(D.pairs?[["poros","Rask porą","zai"]]:[]),...(D.timeline?[["laikas","Laiko juosta","zai"]]:[]),["kalnas","Kopimas į viršūnę","zai"],...mgOn().filter(x=>x==="greitukai").map(x=>[x,MGL[x],"zai"]),["mix","Mišrus testas","pas"],["diag","Ką jau moku?","pas"],["kontrolinis","Kontrolinis","pas"],...(U.hasHard(D)?[["kontrolinis-s","⭐ Sudėtingesnis kontrolinis","pas"]]:[]),["zenkliukai","Mano kelias","pas"],["ataskaita","Ataskaita","pas"]]};
+const views=()=>{const due=dueKeys().filter(k=>!S.a["rv-"+k]).length;return[["atmintine","Atmintinė","mok"],...D.topics.map((t,i)=>[t.id,(i+1)+". "+(t.s||t.n),"mok"]),["kartoti","Kartoti"+(due?` (${due})`:""),"mok"],["lapas","Ant lapo","mok"],["uzrasai","Užrašai","mok"],...(D.cards&&D.cards.length?[["korteles","Kortelės","zai"]]:[]),...mgOn().filter(x=>x!=="greitukai").map(x=>[x,(D.mgl&&D.mgl[x])||MGL[x],"zai"]),...(D.pairs?[["poros","Rask porą","zai"]]:[]),...(D.timeline?[["laikas","Laiko juosta","zai"]]:[]),["kalnas","Kopimas į viršūnę","zai"],...mgOn().filter(x=>x==="greitukai").map(x=>[x,(D.mgl&&D.mgl[x])||MGL[x],"zai"]),["mix","Mišrus testas","pas"],["diag","Ką jau moku?","pas"],["kontrolinis","Kontrolinis","pas"],...(U.hasHard(D)?[["kontrolinis-s","⭐ Sudėtingesnis kontrolinis","pas"]]:[]),["zenkliukai","Mano kelias","pas"],["ataskaita","Ataskaita","pas"]]};
 const nextOf=id=>{const ti=D.topics.findIndex(t=>t.id===id);return ti>=0&&ti<D.topics.length-1?D.topics[ti+1].id:"kontrolinis"};
 const LGK=NS+"-lg-"+PX+D.key;let LG={};try{LG=JSON.parse(ls.get(LGK))||{}}catch(e){}
 
