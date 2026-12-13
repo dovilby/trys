@@ -8,7 +8,7 @@
 <meta name="description" content="Užduotys 3 klasei: matematika ir lietuvių kalba.">
 <meta name="robots" content="noindex, nofollow">
 <title>3 klasė – pasiruošimas kontroliniams</title>
-<link rel="stylesheet" href="assets/engine.css?v=51">
+<link rel="stylesheet" href="assets/engine.css?v=52">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="icon" href="assets/favicon-32.png">
@@ -104,8 +104,8 @@ footer a{color:var(--acc);font-weight:700}
 </div>
 </main>
 <footer><b>Svetainė skirta tik vienos klasės mokiniams – prašome nuorodos neplatinti kitiems.</b><br>Nemokama mokymosi svetainė 3 klasės mokiniams. Užduotys parengtos pagal mokyklinius vadovėlius. <a href="privatumas.html">Privatumo politika</a></footer>
-<script src="assets/site.js?v=51"></script>
-<script src="assets/core.js?v=51"></script>
+<script src="assets/site.js?v=52"></script>
+<script src="assets/core.js?v=52"></script>
 <script>
 {
 const U=UZD,{ls,esc}=U;
@@ -123,9 +123,9 @@ function list(){const mode=ls.get(U.NS+"-home-sort")||"date";document.querySelec
   const isPast=x=>!!x.done||(!!x.d&&U.daysTo(x.d2||x.d)<0),act=L.filter(x=>!isPast(x)),done=L.filter(isPast);
   document.getElementById("list").innerHTML=act.map(card).join("")+(done.length?`<h2 class="donehd">Baigtos temos</h2><p class="tip">Kontrolinis jau parašytas, bet užduotys lieka. Prieš pusmečio pabaigą verta jas pakartoti: ištaisyti klaidas ir parašyti trumpą bandomąjį kontrolinį.</p>${done.map(x=>`<div class="donecard">${card(x)}<div class="rv"><a class="btn ghost sm" href="${x.href}#kartoti">Kartoti klaidas</a><a class="btn ghost sm" href="${x.href}#kontrolinis">Bandomasis kontrolinis</a></div></div>`).join("")}`:"")}
 if(U.TESTS.length<2)document.querySelector(".seg2").hidden=true;
-document.getElementById("sendp").onclick=async()=>{const link=U.reportLink(),h=document.getElementById("sendh"),txt="Mano mokymosi pažanga (tik skaičiai, be vardų). Atidaryk ir paspausk „Išsaugoti“:";
+document.getElementById("sendp").onclick=async()=>{const link=U.reportLink(),h=document.getElementById("sendh"),w=U.weakText(),txt="Mano mokymosi pažanga (be vardų)."+(w?" "+w:"")+" Atidaryk ir paspausk „Išsaugoti“:";
   if(navigator.share){try{await navigator.share({title:"Mokymosi pažanga",text:txt,url:link});return}catch(e){if(e&&e.name==="AbortError")return}}
-  try{await navigator.clipboard.writeText(txt+" "+link);h.textContent="Nuoroda nukopijuota – įklijuok ją į žinutę mamai ar tėčiui.";}catch(e){h.textContent=link}h.hidden=false};
+  try{await navigator.clipboard.writeText(txt+" "+link);h.textContent="Žinutė nukopijuota – įklijuok ją į Messenger ar SMS žinutę mamai ar tėčiui.";h.style.color="var(--ok)";}catch(e){h.textContent=link;h.style.color=""}h.hidden=false};
 document.querySelectorAll("[data-sort]").forEach(b=>b.onclick=()=>{ls.set(U.NS+"-home-sort",b.dataset.sort);list()});
 function profs(){const P=U.profiles(),cur=U.prof();const el=document.getElementById("profs");
   el.innerHTML=P.length?P.map((p,i)=>`<div class="prow"><button class="pbtn ${p.id===cur?"on":""}" data-pick="${esc(p.id)}">${p.id===cur?"✓ ":""}${esc(p.n)}</button><button class="pbtn" data-del="${i}">Pašalinti</button></div>`).join(""):`<p class="tip">Kol kas vienas vaikas. Įrašykite jo vardą, tada – kito.</p>`;
