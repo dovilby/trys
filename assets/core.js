@@ -131,6 +131,12 @@ function reportCode(){const P=px();const parts=TESTS.map(x=>{const r=J(NS+"-sum-
   const d=new Date();return"1~"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"~"+parts.join("~")}
 /* Susiejimo kodas: atsitiktinis, be vardo – kad tėvų telefone ta pati vaiko kortelė atsinaujintų */
 function pairId(){const k=NS+"-pair-"+px();let v=ls.get(k);if(!v||!/^[a-z0-9]{8}$/.test(v)){const a="abcdefghijkmnpqrstuvwxyz23456789";let r="";const b=new Uint8Array(8);(window.crypto||{getRandomValues:x=>x.map(()=>Math.random()*256|0)}).getRandomValues(b);b.forEach(x=>r+=a[x%a.length]);v=r;ls.set(k,v)}return v}
+/* Žinutei tėvams: 2–3 temos, kuriose daugiausia klaidų iš pirmo karto (tik temų pavadinimai, be vardų) */
+function weakText(){const P=px(),act=x=>!x.done&&(!x.d||daysTo(x.d2||x.d)>=0);const L=[];
+  TESTS.forEach(x=>{const r=J(NS+"-sum-"+P+x.key,null);if(!r||!r.topics)return;r.topics.forEach(t=>{if(!t.d||t.d<3||t.d-t.f<=0)return;L.push({x,n:t.n,acc:t.f/t.d,d:t.d,f:t.f,act:act(x)})})});
+  if(!L.length)return"";const A=L.filter(z=>z.act),B=(A.length?A:L).sort((p,q)=>p.acc-q.acc||q.d-p.d).slice(0,3);
+  const cut=s=>{s=String(s).replace(/<[^>]*>/g,"");if(s.length<=45)return s;const c=s.slice(0,45),k=c.lastIndexOf(" ");return(k>20?c.slice(0,k):c).replace(/[,:;–\s]+$/,"")+"…"};
+  return"Dar reikia pakartoti: "+B.map(z=>`${z.x.t.split(":")[0]} – ${cut(z.n)} (iš pirmo karto teisingai ${z.f} iš ${z.d})`).join("; ")+"."}
 const reportLink=()=>siteUrl()+"tevams.html#r="+reportCode()+"&k="+pairId();
 function parseCode(c){const a=String(c||"").split("~");if(a[0]!=="1"||a.length<2)return null;const dt=a[1];
   return{date:`${dt.slice(0,4)}-${dt.slice(4,6)}-${dt.slice(6,8)}`,subj:TESTS.map((x,i)=>{const v=(a[i+2]||"").split(".");if(v.length<8)return null;const n=v.map(z=>z===""?null:+z);
@@ -168,7 +174,7 @@ function docAtsakymai(D,seed,paperAns){let n=0;const M=/^mat/.test(D.key||"");co
   <p>${D.levels?"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Pradinėse klasėse pažymiai nerašomi – rezultatą galima išreikšti procentais: surinkti taškai : užduočių skaičius × 100 %.":"Vertinimas: kiekviena užduotis – 1 taškas. Užduotyse su keliomis dalimis (pvz., surūšiuok, sujunk) už kiekvieną teisingą dalį skiriama dalis taško, pvz., 6 iš 7 teisingai = 0,9 taško. Įvertinimas = surinkti taškai : užduočių skaičius × 10, suapvalinta. Pvz., 17,4 iš 20 → 8,7 → 9."}</p></div>`}
 
 const LVN=["dar nenustatytas (per mažai atsakymų)","patenkinamas dar nepasiektas","patenkinamas","pagrindinis","aukštesnysis"];
-const BUILD={v:"51",d:"2026-12-13 15:53"};
+const BUILD={v:"52",d:"2026-12-13 18:51"};
 /* Versija ir atnaujinimo laikas puslapio apačioje: taip matyti, ar telefonas jau gavo naujausią versiją. */
 function verBar(){if(document.getElementById("verbar"))return;const d=document.createElement("div");d.id="verbar";d.className="verbar";
   d.innerHTML=`Versija ${BUILD.v} · atnaujinta ${BUILD.d} <button type="button" id="verup">Atnaujinti dabar</button>`;document.body.appendChild(d);
@@ -267,5 +273,5 @@ const MG=(()=>{
   return{G,L,rng,mixedOf,mixedStr,fr,stepRound,pizzaRound,lineRound,eqRound,eqSides,quick5,quick3,fval}})();
 /*MG-END*/
 
-window.UZD={sortOrd,MG,BUILD,hasHard,KHN,pickHard,hardTask,KTH_MIN,saveDocs,docsState,KTN,fitHTML,fitEq,testTasks,LVN,docSantrauka,mistakesGroups,pairId,reportLink,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
+window.UZD={sortOrd,MG,BUILD,hasHard,KHN,pickHard,hardTask,KTH_MIN,saveDocs,docsState,KTN,fitHTML,fitEq,testTasks,LVN,docSantrauka,mistakesGroups,pairId,reportLink,weakText,docAtmintine,docUzduotys,docKontrolinis,docAtsakymai,qPrint,SITE,NS,KT_MIN,reportCode,parseCode,qrSvg,siteUrl,mistakesTasks,mistakesSheet,exportData,importData,ls,J,profiles,prof,profName,px,esc,fmt,plain,hash,shuf,kind,gcd,frStr,TESTS,MON,WD,daysTo,dateLT,testDate,left,pickTest,ansText,printSheet,printHTML,figHtml,inapp,inappBanner};
 })();
